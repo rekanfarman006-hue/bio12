@@ -734,8 +734,20 @@ function viewImport(){const I=S.imp;
   let h='<div class="card stack" style="margin-top:16px"><h2 style="margin:0">هێنانی پرسیارەکان</h2><p class="muted" style="margin:0;font-size:14px">فایلی <b class="ltr">bio12-data.json</b> یان <b class="ltr">subjects-data.json</b> یان <b class="ltr">klil-cards.json</b> (فلاشکارد) هەڵبژێرە. پرسیار و وەڵام و وێنەکان دەچنە ناو داتابەیسەکە. ئەگەر دووبارەی بکەیتەوە هیچ شتێک دووبارە نابێتەوە، تەنها نوێ دەکرێنەوە. ئەم فایلە هەرگیز لە GitHub دامەنێ.</p>'+
    '<input type="file" id="f">'+(typeof CARDS!=='undefined'?'<button class="btn" data-act="impcards" style="margin-top:6px">هێنانی فلاشکاردی زیندەزانی ('+CARDS.length+' کارت) — بێ فایل</button>':'');
   if(I){h+='<div>'+esc(I.msg)+'</div><div class="bar" style="height:10px"><i style="width:'+(I.total?I.done/I.total*100:0)+'%"></i></div>'}
-  return h+'</div>'+supPanel()+payPanel()+refPanel()+annPanel()+chatPanel()+expPanel()+'<div class="card" style="margin-top:12px"><span class="muted">ئێستا لە داتابەیس: </span><b class="num" id="cnt">'+(S.count==null?'…':S.count)+'</b> <span class="muted">پرسیار</span></div>'+gemPanel()+voicesEditor()}
+  return h+'</div>'+supPanel()+fbPanel()+payPanel()+refPanel()+annPanel()+chatPanel()+expPanel()+'<div class="card" style="margin-top:12px"><span class="muted">ئێستا لە داتابەیس: </span><b class="num" id="cnt">'+(S.count==null?'…':S.count)+'</b> <span class="muted">پرسیار</span></div>'+gemPanel()+voicesEditor()}
 
+// ---- student feedback (reviews) ----
+function fbPanel(){const F=S.fb||{};if(!F.data&&!F.loading){S.fb={loading:1};fbLoad()}
+  const D=F.data||{items:[]},L=D.items||[],stars=n=>'<span style="color:#E0A526;letter-spacing:1px">'+'★'.repeat(n)+'</span><span style="color:#cfc8b8">'+'★'.repeat(5-n)+'</span>';
+  return '<div class="card stack" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">فیدباکی قوتابیان</h2><button class="btn alt" style="width:auto;padding:6px 14px" data-act="fbload">نوێکردنەوە</button></div>'+
+   (F.loading&&!F.data?'<div class="muted">…</div>':'<p class="muted" style="margin:0;font-size:13px">'+(D.n?'تێکڕا '+D.avg+' ★ لە '+D.n+' فیدباکی پیشاندراو':'هێشتا هیچ فیدباکێک نییە')+(L.length?' · کۆی گشتی '+L.length:'')+'</p>')+
+   (F.err?'<div class="muted">'+esc(F.err)+'</div>':'')+
+   L.map(x=>'<div style="border-top:1px solid var(--line);padding-top:10px;'+(x.hidden?'opacity:.55':'')+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(x.nick||'قوتابی')+(x.pinned?' 📌':'')+(x.hidden?' <small class="muted">(شاراوە)</small>':'')+'</b><small class="muted num">'+(x.at?new Date(x.at).toLocaleDateString('en-GB'):'')+'</small></div>'+stars(+x.stars)+'<div style="margin:4px 0 8px;white-space:pre-wrap;word-break:break-word">'+esc(x.body)+'</div>'+
+     '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn alt" style="width:auto;padding:5px 12px;font-size:13px" data-act="fbop" data-u="'+x.uid+'" data-op="'+(x.pinned?'unpin':'pin')+'">'+(x.pinned?'لابردنی Pin':'Pin')+'</button><button class="btn alt" style="width:auto;padding:5px 12px;font-size:13px" data-act="fbop" data-u="'+x.uid+'" data-op="'+(x.hidden?'show':'hide')+'">'+(x.hidden?'پیشاندان':'شاردنەوە')+'</button><button class="btn alt" style="width:auto;padding:5px 12px;font-size:13px;color:var(--bad)" data-act="fbop" data-u="'+x.uid+'" data-op="del">سڕینەوە</button></div></div>').join('')+'</div>'}
+async function fbLoad(){const r=await sb.rpc('review_list',{p_limit:200});S.fb={loading:0,data:r.error?{items:[]}:r.data,err:r.error?r.error.message:''};render()}
+async function fbOp(u,op){if(op==='del'){if(!(S.fbdel===u&&Date.now()-S.fbdelt<4000)){S.fbdel=u;S.fbdelt=Date.now();toast('بۆ سڕینەوە دووبارە لێی بدە');return}S.fbdel=null}
+  const P={p_uid:u};if(op==='pin')P.p_pinned=true;if(op==='unpin')P.p_pinned=false;if(op==='hide')P.p_hidden=true;if(op==='show')P.p_hidden=false;if(op==='del')P.p_delete=true;
+  const r=await sb.rpc('admin_review_set',P);if(r.error){toast(r.error.message);return}toast('کرا');fbLoad()}
 // ---- announcements: a message that pops up in the app for every student ----
 function chatPanel(){const C=S.chat||{};if(!C.list&&!C.loading){S.chat={loading:1};chatLoadA()}
   return '<div class="card stack" style="margin-top:12px"><b>گفتوگۆ · چاودێری</b><span class="muted" style="font-size:13px">ڕاپۆرتکراوەکان سەرەوەن. سڕینەوە نامەکە لای هەمووان لادەبات؛ ڕاگرتن ناهێڵێت ئەو قوتابییە نامە بنێرێت.</span>'+(C.msg?'<div class="muted">'+esc(C.msg)+'</div>':'')+
@@ -987,6 +999,8 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(a==='sgst'){const x=S.sg.find(z=>z.id==b.dataset.id),old=x.status;x.status=b.dataset.v;render();const r=await sb.rpc('admin_signup_status',{p_id:+b.dataset.id,p_status:b.dataset.v});if(r.error){x.status=old;render();toast(r.error.message)}return}
   if(a==='expsub'){expSub();return}
   if(a==='annsend'){annSend();return}
+  if(a==='fbload'){S.fb={loading:1};render();fbLoad();return}
+  if(a==='fbop'){fbOp(b.dataset.u,b.dataset.op);return}
   if(a==='supo'){supOpenA(b.dataset.u);return}
   if(a==='supx'){S.sup.u=null;S.sup.list=null;S.sup.loading=0;render();return}
   if(a==='supsend'){const t=document.getElementById('supr').value.trim();if(!t)return;const r=await sb.rpc('admin_support_reply',{p_uid:S.sup.u,p_body:t});if(r.error){toast(r.error.message);return}supOpenA(S.sup.u);return}
