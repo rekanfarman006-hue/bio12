@@ -1504,7 +1504,7 @@ let RUN=null; // {title,ids,i,mode,ans,exId,end,submitted,res,wait}
 const app=document.getElementById('app');
 
 const TEST_END='2026-12-20';const APPLIKE=(()=>{try{return /Android/i.test(navigator.userAgent)&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches)}catch(e){return false}})();
-function testerOpen(){return (!!STORE||APPLIKE)&&todayStr()<TEST_END}
+function testerOpen(){return !!STORE&&todayStr()<TEST_END}
 function paid(){const P=ST.prof;if(testerOpen()&&P)return true;return !!(P&&(P.is_admin||(P.paid&&(!P.paid_until||new Date(P.paid_until)>new Date()))||trialOn()))}
 function trialOn(){const P=ST.prof;return !!(P&&P.trial_until&&new Date(P.trial_until)>new Date())}
 function trialDays(){const P=ST.prof;return P&&P.trial_until?Math.max(0,Math.ceil((new Date(P.trial_until)-new Date())/864e5)):0}
@@ -1629,7 +1629,7 @@ async function loadMe(){
       sb.from('exam_scores').select('ex,best').eq('user_id',uid)]);
     if(p.error)throw p.error;
     ST.prof=p.data;ST.prog={};ST.days={};ST.best={};
-    if((STORE||APPLIKE)&&ST.prof&&todayStr()<TEST_END&&!(ST.prof.tester_until&&new Date(ST.prof.tester_until)>new Date()))sb.rpc('claim_tester').then(x=>{if(!x.error&&x.data&&ST.prof)ST.prof.tester_until=x.data}).catch(()=>{});
+    if(STORE&&ST.prof&&todayStr()<TEST_END&&!(ST.prof.tester_until&&new Date(ST.prof.tester_until)>new Date()))sb.rpc('claim_tester').then(x=>{if(!x.error&&x.data&&ST.prof)ST.prof.tester_until=x.data}).catch(()=>{});
     (g.data||[]).forEach(r=>ST.prog[r.qid]={c:r.right_n,w:r.wrong_n,last:r.last?1:0,box:r.box,due:r.due});
     (d.data||[]).forEach(r=>ST.days[r.day]=r.n);
     (s.data||[]).forEach(r=>ST.best[r.ex]=r.best);
