@@ -710,15 +710,28 @@ function detailHTML(D){if(!D.d)return '<div class="muted">دەهێنرێت…</d
   for(let i=13;i>=0;i--){const x=new Date(t+'T00:00:00Z');x.setUTCDate(x.getUTCDate()-i);const k=x.toISOString().slice(0,10);L.push(days[k]||0)}
   const mx=Math.max(1,...L);h+='<b>١٤ ڕۆژی ڕابردوو</b><div style="display:flex;align-items:flex-end;gap:3px;height:50px;direction:ltr">'+L.map(n=>'<i title="'+n+'" style="flex:1;background:'+(n?'var(--brand)':'var(--line)')+';height:'+Math.max(3,n/mx*48)+'px;border-radius:3px"></i>').join('')+'</div>';
   return h+'<button class="linkbtn" data-act="detx">داخستن</button></div>'}
+const MTPL=[['سڵاوکردن','سڵاو {n} 👋\nمن ڕێکانم، دروستکەری Klil. زۆر سوپاس کە Klilت تاقی کردەوە!\nچۆنت بینی؟ هەر پرسیار یان پێشنیارێکت هەبوو لێرە بۆم بنووسە 🌷'],
+ ['داشکاندن','سڵاو {n} 🌟\nداشکاندنی تایبەت: Pro بە 25,000 دینار لە جیاتی 40,000، تەنها تا 9ی کانوونی یەکەم.\nهەموو ئەسیلە وزارییەکانی هەر 8 دەرس بە ڕوونکردنەوەی کوردی + فلاشکارد + تاقیکردنەوە + یاریدەدەری AI.\nئەگەر بتەوێت، لێرە پێم بڵێ و یارمەتیت دەدەم چالاکی بکەیت.'],
+ ['تاقیکردنەوە تەواو بوو','سڵاو {n} 😊\nبینیم ماوەی تاقیکردنەوەی بەخۆڕاییت تەواو بووە. ئەگەر سوودی لێ بینیوە و دەتەوێت بەردەوام بیت، Pro بکڕە و هەموو بەند و ساڵەکان دەکرێنەوە.\nهەر یارمەتییەک پێویست بوو لێرەم.']];
+function mtName(s){return String(s.full_name||s.nick||'').trim().split(/\s+/)[0]||''}
+function mtHTML(s){const M=S.mt.msgs;
+  return '<div class="card stack supa" style="gap:8px;background:var(--surface2)"><b>💬 نامە بۆ '+esc(s.full_name||s.nick||s.username||'')+'</b>'+
+   '<div class="salist" style="height:auto;max-height:260px;background:var(--surface)">'+(!M?'<div class="muted">دەهێنرێت…</div>':M.length?M.slice(-8).map(m=>'<div class="sam'+(m.from_admin?' me':'')+'">'+(m.body?'<div dir="auto">'+esc(m.body).replace(/\n/g,'<br>')+'</div>':'')+(m.img_path?'<div class="muted">🖼 وێنە</div>':'')+'<small>'+(m.from_admin?'تۆ · ':'')+new Date(m.created_at).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small></div>').join(''):'<div class="muted">هێشتا هیچ نامەیەک نییە.</div>')+'</div>'+
+   '<div style="display:flex;flex-wrap:wrap;gap:6px">'+MTPL.map((t,i)=>'<button class="linkbtn" data-act="mttpl" data-i="'+i+'" style="border:1px solid var(--line);border-radius:999px;padding:4px 12px">'+t[0]+'</button>').join('')+'</div>'+
+   '<textarea id="mtr" rows="5" dir="auto" placeholder="نامەکەت بنووسە…">'+esc(S.mt.draft||'')+'</textarea>'+
+   '<div style="display:flex;gap:8px"><button class="btn" data-act="mtsend" data-id="'+s.id+'"'+(S.mt.busy?' disabled':'')+'>'+(S.mt.busy?'دەنێردرێت…':'ناردن')+'</button><button class="btn alt" data-act="mtx">داخستن</button></div></div>'}
 function viewStudents(){
   const L=S.list||[],q=S.q.trim().toLowerCase(),fl=S.fl||'all';
   let F=L.filter(s=>!q||[s.username,s.nick,s.full_name].some(x=>String(x||'').toLowerCase().includes(q)));
   if(fl==='paid')F=F.filter(s=>s.course);
   if(fl==='idle')F=F.filter(s=>(s.paid||s.course)&&idle(s)>=3).sort((a,b)=>idle(b)-idle(a));
+  const fr=s=>!s.paid&&!s.course&&!s.is_admin;
+  if(fl==='free')F=F.filter(fr).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
   const paid=L.filter(s=>s.paid).length,act=L.filter(s=>s.week>0).length;
   let h='<div class="grid3"><div class="stat"><div class="v num">'+L.length+'</div><div class="k">قوتابی</div></div><div class="stat"><div class="v num">'+paid+'</div><div class="k">چالاک (پارەدار)</div></div><div class="stat"><div class="v num">'+act+'</div><div class="k">ئەم هەفتەیە خوێندوویانە</div></div></div>';
   const nIdle=L.filter(s=>(s.paid||s.course)&&idle(s)>=3).length;
-  h+='<div class="seg" style="margin-top:12px"><button data-fl="all" aria-pressed="'+(fl==='all')+'">هەموو</button><button data-fl="paid" aria-pressed="'+(fl==='paid')+'">قوتابیانی کۆرس</button><button data-fl="idle" aria-pressed="'+(fl==='idle')+'">وازیان هێناوە'+(nIdle?' ('+nIdle+')':'')+'</button></div>';
+  h+='<div class="seg" style="margin-top:12px"><button data-fl="all" aria-pressed="'+(fl==='all')+'">هەموو</button><button data-fl="paid" aria-pressed="'+(fl==='paid')+'">قوتابیانی کۆرس</button><button data-fl="idle" aria-pressed="'+(fl==='idle')+'">وازیان هێناوە'+(nIdle?' ('+nIdle+')':'')+'</button><button data-fl="free" aria-pressed="'+(fl==='free')+'">نەیانکڕیوە ('+L.filter(fr).length+')</button></div>';
+  if(fl==='free')h+='<p class="muted" style="font-size:13px;margin:8px 0 0">ئەوانەی تۆمار بوون بەڵام هێشتا Proیان نەکڕیوە، نوێترین لە سەرەوە. «💬 نامە بنێرە» دابگرە؛ نامەکە وەک ئاگادارکردنەوە و لەسەر شاشەکەی دەردەکەوێت.</p>';
   if(fl==='idle')h+='<p class="muted" style="font-size:13px;margin:8px 0 0">قوتابیانی کۆرس کە ٣ ڕۆژ یان زیاتر هیچ پرسیارێکیان حەل نەکردووە. پەیوەندییان پێوە بکە.</p>';
   h+='<div class="field" style="margin-top:12px"><label for="sq">گەڕان (ناو، نازناو یان ناوی بەکارهێنەر)</label><input type="text" id="sq" value="'+esc(S.q)+'"></div>';
   if(!S.list)return h+'<div class="card empty" style="margin-top:12px">چاوەڕێ بکە…</div>';
@@ -727,6 +740,7 @@ function viewStudents(){
      (s.course?'<span class="pill" style="background:#c9a24a;color:#fff">کۆرس</span>':'')+(s.paid?'<span class="pill" style="background:var(--good);color:#fff">چالاکە</span>':'<span class="pill" style="background:var(--surface2);color:var(--muted)">بەخۆڕایی</span>')+'</div>'+
      (!(s.paid||s.course)?'<div class="muted" style="font-size:13px">بەخۆڕایی · هەژماری ئاسایی</div>':'<div class="muted" style="font-size:13px">کردوویەتی: <b class="num">'+s.solved+'</b> · ڕاست <b class="num">'+pct+'%</b> · ئەم هەفتەیە <b class="num">'+s.week+'</b> · دوایین ڕۆژ: '+fmt(s.last_day)+(s.paid&&idle(s)>=3?' <b style="color:var(--bad)">('+(idle(s)>900?'هەرگیز':idle(s)+' ڕۆژ')+')</b>':'')+' · تۆمار: '+fmt(s.created_at)+'</div>')+
      (!(s.paid||s.course)?'':S.det&&S.det.id===s.id?detailHTML(S.det):'<button class="linkbtn" data-act="det" data-id="'+s.id+'">هەموو وردەکارییەکان: چی کردووە و چی نەکردووە</button>')+
+     (S.mt&&S.mt.id===s.id?mtHTML(s):'<button class="btn dark" data-act="msgto" data-id="'+s.id+'">💬 نامە بنێرە بۆ ئەم قوتابییە</button>')+
      '<button class="btn '+(s.course?'alt':'')+'" data-act="course" data-id="'+s.id+'" data-v="'+(s.course?0:1)+'">'+(s.course?'لابردن لە کۆرس':'قوتابیی کۆرسە (تاقیکردنەوەی مانگانەی بۆ دەکرێتەوە)')+'</button>'+'<button class="btn '+(s.paid?'alt':'')+'" data-act="paid" data-id="'+s.id+'" data-v="'+(s.paid?0:1)+'">'+(s.paid?'ناچالاککردن':'چالاککردن (کردنەوەی هەموو بەندەکان)')+'</button>'+
      (S.pw&&S.pw.id===s.id?'<div class="card stack" style="background:var(--goldsoft)"><b>وشەی نهێنی کاتی: <span class="ltr" style="font-size:20px">'+esc(S.pw.pw)+'</span></b><button class="btn dark" data-act="copypw">کۆپیکردنی نامەکە بۆ قوتابی</button></div>':'<button class="linkbtn" data-act="resetpw" data-id="'+s.id+'">وشەی نهێنی لەبیرکردووە؟ وشەیەکی کاتی دروست بکە</button>')+'<button class="linkbtn" data-act="devreset" data-id="'+s.id+'">مۆبایلی گۆڕیوە؟ ئامێرەکەی بسڕەوە با لە ئامێری نوێ بچێتە ژوورەوە</button></div>'}).join('')+(F.length?'':'<div class="card empty">کەس نەدۆزرایەوە.</div>')+'</div>';
   return h}
@@ -1002,6 +1016,10 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(a==='fbload'){S.fb={loading:1};render();fbLoad();return}
   if(a==='fbop'){fbOp(b.dataset.u,b.dataset.op);return}
   if(a==='supo'){supOpenA(b.dataset.u);return}
+  if(a==='msgto'){const id=b.dataset.id;S.mt={id,msgs:null,draft:''};render();const r=await sb.from('support_msgs').select('id,from_admin,body,img_path,created_at').eq('user_id',id).order('id',{ascending:true}).limit(300);if(S.mt&&S.mt.id===id){S.mt.msgs=r.data||[];render()}return}
+  if(a==='mtx'){S.mt=null;render();return}
+  if(a==='mttpl'){const s=(S.list||[]).find(x=>S.mt&&x.id===S.mt.id)||{},n=mtName(s),t=MTPL[+b.dataset.i][1].replace('{n}',n);const e=document.getElementById('mtr');if(e){e.value=t;S.mt.draft=t;e.focus()}return}
+  if(a==='mtsend'){const id=b.dataset.id,e=document.getElementById('mtr'),t=(e?e.value:'').trim();if(!t){toast('نامەکە بەتاڵە');return}if(!S.mt||S.mt.busy)return;S.mt.busy=1;S.mt.draft=t;render();const r=await sb.rpc('admin_support_reply',{p_uid:id,p_body:t});if(!S.mt||S.mt.id!==id)return;S.mt.busy=0;if(r.error){toast(r.error.message);render();return}S.mt.draft='';toast('✓ نێردرا');const m=await sb.from('support_msgs').select('id,from_admin,body,img_path,created_at').eq('user_id',id).order('id',{ascending:true}).limit(300);S.mt.msgs=m.data||S.mt.msgs;if(S.sup){S.sup.list=null;S.sup.loading=0}render();return}
   if(a==='supx'){S.sup.u=null;S.sup.list=null;S.sup.loading=0;render();return}
   if(a==='supsend'){const t=document.getElementById('supr').value.trim();if(!t)return;const r=await sb.rpc('admin_support_reply',{p_uid:S.sup.u,p_body:t});if(r.error){toast(r.error.message);return}supOpenA(S.sup.u);return}
   if(a==='supact'){if(!confirm('ئەم قوتابییە Pro بکرێت؟'))return;const r=await sb.rpc('admin_activate',{p_uid:S.sup.u});if(r.error){toast(r.error.message);return}toast('Pro کرا');const u=S.sup.u;S.sup={u};await supLoadA();supOpenA(u);return}
@@ -1036,7 +1054,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(a==='paid'){b.disabled=true;const r=await sb.rpc('admin_set_paid',{p_user:b.dataset.id,p_paid:b.dataset.v==='1'});if(r.error){toast(r.error.message);b.disabled=false;return}
     const s=S.list.find(x=>x.id===b.dataset.id);s.paid=b.dataset.v==='1';render();toast(s.paid?s.nick+' چالاک کرا':s.nick+' ناچالاک کرا');return}
 });
-app.addEventListener('input',e=>{if(e.target.id==='sq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('sq');el.focus();el.setSelectionRange(pos,pos)}});
+app.addEventListener('input',e=>{if(e.target.id==='mtr'&&S.mt){S.mt.draft=e.target.value;return}if(e.target.id==='sq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('sq');el.focus();el.setSelectionRange(pos,pos)}});
 app.addEventListener('change',e=>{if(e.target.id==='f'&&e.target.files[0])importFile(e.target.files[0])});
 (async()=>{
   sb=SBC(SB_URL,SB_KEY,{storageKey:'bio12-admin'});
