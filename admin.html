@@ -720,6 +720,22 @@ function mtHTML(s){const M=S.mt.msgs;
    '<div style="display:flex;flex-wrap:wrap;gap:6px">'+MTPL.map((t,i)=>'<button class="linkbtn" data-act="mttpl" data-i="'+i+'" style="border:1px solid var(--line);border-radius:999px;padding:4px 12px">'+t[0]+'</button>').join('')+'</div>'+
    '<textarea id="mtr" rows="5" dir="auto" placeholder="نامەکەت بنووسە…">'+esc(S.mt.draft||'')+'</textarea>'+
    '<div style="display:flex;gap:8px"><button class="btn" data-act="mtsend" data-id="'+s.id+'"'+(S.mt.busy?' disabled':'')+'>'+(S.mt.busy?'دەنێردرێت…':'ناردن')+'</button><button class="btn alt" data-act="mtx">داخستن</button></div></div>'}
+const BULK_T='سڵاو {n} 👋\nداشکاندنە گەورەکەی Klil تەنها چەند ڕۆژێکی ماوە، تا 9ی کانوونی یەکەم! 🔥\nPro هەموو ئەسیلە وزارییەکانی هەر 8 دەرس دەکاتەوە، بە ڕوونکردنەوەی کوردی + فلاشکارد + تاقیکردنەوە + یاریدەدەری AI.\nئەگەر دەتەوێت پێش تەواوبوونی داشکاندنەکە چالاکی بکەیت، لێرە وەڵامم بدەرەوە 💛';
+function bulkKey(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return 'klil-bulk-'+h}
+function bulkSent(t){try{return new Set(JSON.parse(localStorage.getItem(bulkKey(t))||'[]'))}catch(e){return new Set()}}
+function bulkHTML(F){const B=S.bulk||(S.bulk={text:BULK_T});const sent=bulkSent(B.text),todo=F.filter(x=>!sent.has(x.id));
+  return '<div class="card stack" style="margin-top:12px;gap:8px;border:2px solid var(--gold,#c9a03c)"><b>📣 نامە بۆ هەموو ئەوانەی نەیانکڕیوە</b>'+
+   '<p class="muted" style="margin:0;font-size:13px">{n} خۆی دەبێتە ناوی یەکەمی هەر قوتابییەک. نامەکە دەچێتە چاتی هەر یەکێکیان، ئاگادارکردنەوەی بۆ دەچێت و لەسەر شاشەکەی دەردەکەوێت. ئەگەر دووبارە ناردنت دا، ئەوانەی پێشتر هەمان نامەیان بۆ چووە دووبارە نانێردرێتەوە.</p>'+
+   '<textarea id="bulkt" rows="6" dir="auto">'+esc(B.text)+'</textarea>'+
+   (B.run?'<div><b>دەنێردرێت… '+B.done+' / '+B.total+'</b>'+(B.err?' · <span style="color:#c0392b">'+B.err+' هەڵە</span>':'')+'</div>':
+    B.fin?'<div style="color:#2f9e66"><b>✓ نێردرا بۆ '+B.fin+' کەس</b>'+(B.err?' · '+B.err+' هەڵە':'')+'</div>':'')+
+   (B.run?'':'<button class="btn dark" data-act="bulkgo"'+(todo.length?'':' disabled')+'>'+(B.arm?'دڵنیایت؟ دووبارە دابگرە بۆ ناردن بۆ '+todo.length+' کەس':'📣 ناردن بۆ '+todo.length+' کەس')+'</button>')+'</div>'}
+async function bulkRun(){const B=S.bulk,t=B.text,sent=bulkSent(t),L=(S.list||[]).filter(s=>!s.paid&&!s.course&&!s.is_admin&&!sent.has(s.id));
+  B.run=1;B.arm=0;B.done=0;B.err=0;B.fin=0;B.total=L.length;render();
+  for(const s of L){const r=await sb.rpc('admin_support_reply',{p_uid:s.id,p_body:t.replace(/\{n\}/g,mtName(s)).replace('سڵاو  ','سڵاو ')});
+    if(r.error)B.err++;else{sent.add(s.id);try{localStorage.setItem(bulkKey(t),JSON.stringify([...sent]))}catch(e){}}
+    B.done++;if(B.done%3===0||B.done===B.total)render();await new Promise(z=>setTimeout(z,250))}
+  B.run=0;B.fin=B.done-B.err;if(S.sup){S.sup.list=null;S.sup.loading=0}render()}
 function viewStudents(){
   const L=S.list||[],q=S.q.trim().toLowerCase(),fl=S.fl||'all';
   let F=L.filter(s=>!q||[s.username,s.nick,s.full_name].some(x=>String(x||'').toLowerCase().includes(q)));
@@ -732,6 +748,7 @@ function viewStudents(){
   const nIdle=L.filter(s=>(s.paid||s.course)&&idle(s)>=3).length;
   h+='<div class="seg" style="margin-top:12px"><button data-fl="all" aria-pressed="'+(fl==='all')+'">هەموو</button><button data-fl="paid" aria-pressed="'+(fl==='paid')+'">قوتابیانی کۆرس</button><button data-fl="idle" aria-pressed="'+(fl==='idle')+'">وازیان هێناوە'+(nIdle?' ('+nIdle+')':'')+'</button><button data-fl="free" aria-pressed="'+(fl==='free')+'">نەیانکڕیوە ('+L.filter(fr).length+')</button></div>';
   if(fl==='free')h+='<p class="muted" style="font-size:13px;margin:8px 0 0">ئەوانەی تۆمار بوون بەڵام هێشتا Proیان نەکڕیوە، نوێترین لە سەرەوە. «💬 نامە بنێرە» دابگرە؛ نامەکە وەک ئاگادارکردنەوە و لەسەر شاشەکەی دەردەکەوێت.</p>';
+  if(fl==='free')h+=bulkHTML(F);
   if(fl==='idle')h+='<p class="muted" style="font-size:13px;margin:8px 0 0">قوتابیانی کۆرس کە ٣ ڕۆژ یان زیاتر هیچ پرسیارێکیان حەل نەکردووە. پەیوەندییان پێوە بکە.</p>';
   h+='<div class="field" style="margin-top:12px"><label for="sq">گەڕان (ناو، نازناو یان ناوی بەکارهێنەر)</label><input type="text" id="sq" value="'+esc(S.q)+'"></div>';
   if(!S.list)return h+'<div class="card empty" style="margin-top:12px">چاوەڕێ بکە…</div>';
@@ -1018,6 +1035,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(a==='supo'){supOpenA(b.dataset.u);return}
   if(a==='msgto'){const id=b.dataset.id;S.mt={id,msgs:null,draft:''};render();const r=await sb.from('support_msgs').select('id,from_admin,body,img_path,created_at').eq('user_id',id).order('id',{ascending:true}).limit(300);if(S.mt&&S.mt.id===id){S.mt.msgs=r.data||[];render()}return}
   if(a==='mtx'){S.mt=null;render();return}
+  if(a==='bulkgo'){const B=S.bulk;if(!B||B.run)return;const e=document.getElementById('bulkt');B.text=(e?e.value:B.text).trim();if(!B.text){toast('نامەکە بەتاڵە');return}if(!B.arm){B.arm=1;B.fin=0;render();setTimeout(()=>{if(S.bulk&&S.bulk.arm){S.bulk.arm=0;render()}},6000);return}bulkRun();return}
   if(a==='mttpl'){const s=(S.list||[]).find(x=>S.mt&&x.id===S.mt.id)||{},n=mtName(s),t=MTPL[+b.dataset.i][1].replace('{n}',n);const e=document.getElementById('mtr');if(e){e.value=t;S.mt.draft=t;e.focus()}return}
   if(a==='mtsend'){const id=b.dataset.id,e=document.getElementById('mtr'),t=(e?e.value:'').trim();if(!t){toast('نامەکە بەتاڵە');return}if(!S.mt||S.mt.busy)return;S.mt.busy=1;S.mt.draft=t;render();const r=await sb.rpc('admin_support_reply',{p_uid:id,p_body:t});if(!S.mt||S.mt.id!==id)return;S.mt.busy=0;if(r.error){toast(r.error.message);render();return}S.mt.draft='';toast('✓ نێردرا');const m=await sb.from('support_msgs').select('id,from_admin,body,img_path,created_at').eq('user_id',id).order('id',{ascending:true}).limit(300);S.mt.msgs=m.data||S.mt.msgs;if(S.sup){S.sup.list=null;S.sup.loading=0}render();return}
   if(a==='supx'){S.sup.u=null;S.sup.list=null;S.sup.loading=0;render();return}
@@ -1054,7 +1072,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(a==='paid'){b.disabled=true;const r=await sb.rpc('admin_set_paid',{p_user:b.dataset.id,p_paid:b.dataset.v==='1'});if(r.error){toast(r.error.message);b.disabled=false;return}
     const s=S.list.find(x=>x.id===b.dataset.id);s.paid=b.dataset.v==='1';render();toast(s.paid?s.nick+' چالاک کرا':s.nick+' ناچالاک کرا');return}
 });
-app.addEventListener('input',e=>{if(e.target.id==='mtr'&&S.mt){S.mt.draft=e.target.value;return}if(e.target.id==='sq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('sq');el.focus();el.setSelectionRange(pos,pos)}});
+app.addEventListener('input',e=>{if(e.target.id==='mtr'&&S.mt){S.mt.draft=e.target.value;return}if(e.target.id==='bulkt'&&S.bulk){S.bulk.text=e.target.value;S.bulk.arm=0;return}if(e.target.id==='sq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('sq');el.focus();el.setSelectionRange(pos,pos)}});
 app.addEventListener('change',e=>{if(e.target.id==='f'&&e.target.files[0])importFile(e.target.files[0])});
 (async()=>{
   sb=SBC(SB_URL,SB_KEY,{storageKey:'bio12-admin'});
