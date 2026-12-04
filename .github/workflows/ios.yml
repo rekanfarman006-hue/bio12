@@ -72,12 +72,34 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
 
+      - name: Signing settings (App target only)
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_NO: ${{ github.run_number }}
+        run: |
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document
+          cd klil-ios/ios/App
+          ruby -rxcodeproj -e '
+            p = Xcodeproj::Project.open("App.xcodeproj")
+            t = p.targets.find { |x| x.name == "App" }
+            t.build_configurations.each do |c|
+              s = c.build_settings
+              s["DEVELOPMENT_TEAM"] = ENV["APPLE_TEAM_ID"]
+              s["CODE_SIGN_STYLE"] = "Automatic"
+              s["PRODUCT_BUNDLE_IDENTIFIER"] = ENV["APP_ID"]
+              s["TARGETED_DEVICE_FAMILY"] = "1"
+              s["MARKETING_VERSION"] = "1.0.0"
+              s["CURRENT_PROJECT_VERSION"] = ENV["BUILD_NO"]
+            end
+            p.save
+            puts "App target signing set"'
+
       - name: Build (archive)
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          set -o pipefail
           cd klil-ios/ios/App
           if [ -d App.xcworkspace ]; then T="-workspace App.xcworkspace"; else T="-project App.xcodeproj"; fi
           xcodebuild $T -scheme App -configuration Release -destination 'generic/platform=iOS' \
@@ -85,9 +107,11 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            PRODUCT_BUNDLE_IDENTIFIER="$APP_ID" TARGETED_DEVICE_FAMILY=1 \
-            MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION=${{ github.run_number }}
+            2>&1 | tee "$RUNNER_TEMP/build.log" || {
+              echo "=================== ERRORS ==================="
+              grep -E "error:|Error |No profiles|No signing|requires a provisioning|Signing for" "$RUNNER_TEMP/build.log" | sort -u | head -40
+              grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -5 | while read -r l; do echo "::error::$l"; done
+              exit 1; }
 
       - name: Upload to App Store Connect (TestFlight)
         env:
