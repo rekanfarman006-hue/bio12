@@ -1775,7 +1775,7 @@ function accSheet(){const reg=V.accMode!=='login';
    (reg?'<div class="accperks"><span><b>24</b> کاتژمێر هەموو شتێک بەخۆڕایی</span><span>پرسیارە وزارییەکان + ڕوونکردنەوە</span><span>فلاشکارد و تاقیکردنەوە</span></div>':'<div class="acctag">بە ژمارەی مۆبایل و وشەی نهێنییەکەت بچۆ ژوورەوە</div>')+(V.accWhy?'<div class="note">'+esc(V.accWhy)+'</div>':'')+
    '<div class="seg"><button data-accm="reg" aria-pressed="'+reg+'">هەژماری نوێ</button><button data-accm="login" aria-pressed="'+!reg+'">هەژمارم هەیە</button></div>'+
    (reg?'<div class="field"><label for="acn">ناوی تەواو <span class="muted">(تەنها مامۆستا دەیبینێت)</span></label><input type="text" id="acn" maxlength="60" autocomplete="name"></div>'+
-     '<div class="field"><label for="ack">نازناو <span class="muted">(لە لیستی پێشەنگەکاندا دەردەکەوێت)</span></label><input type="text" id="ack" maxlength="20"></div><div class="field"><label for="acr">Klil ت لە ڕێگای کێوە ناسی؟ <span class="muted">(ئارەزوومەندانە)</span></label><input type="text" id="acr" maxlength="60" autocomplete="off" placeholder="ناوی کەسەکە یان کەناڵەکە"></div>':'')+
+     '<div class="field"><label for="ack">نازناو <span class="muted">(لە لیستی پێشەنگەکاندا دەردەکەوێت)</span></label><input type="text" id="ack" maxlength="20"></div><div class="field"><label for="acr">Klil ت لە ڕێگای کێوە ناسی؟ <span style="color:#c0392b">*</span></label><input type="text" id="acr" maxlength="60" autocomplete="off" placeholder="ناوی هاوڕێ، مامۆستا، گرووپ یان کەناڵ (تیکتۆک، یوتیوب…)"></div>':'')+
    '<div class="field"><label for="acu">ژمارەی مۆبایل <span class="muted">(یان ناوی بەکارهێنەر)</span></label><input type="text" id="acu" maxlength="20" inputmode="text" placeholder="07501234567" autocomplete="username" autocapitalize="off" spellcheck="false" style="direction:ltr;text-align:left"></div>'+
    '<div class="field"><label for="acp">وشەی نهێنی <span class="muted">(لانیکەم ٦ پیت یان ژمارە)</span></label><input type="password" id="acp" autocomplete="'+(reg?'new-password':'current-password')+'" style="direction:ltr;text-align:left"></div>'+
    (reg?'<p class="muted" style="margin:0;font-size:13px">ژمارە و وشەی نهێنییەکەت لە یاد بێت. ژمارەکە تەنها بۆ چوونەژوورەوەیە (نامەی بۆ نانێردرێت)، و لە هەر ئامێرێک پرسیارەکانت دەمێنن.</p>':'')+
@@ -2440,6 +2440,7 @@ async function doAcc(b){
       const name=g('acn'),nick=g('ack');
       if(name.length<3){er.textContent='ناوی تەواوت بنووسە.';b.disabled=false;return}
       if(nick.length<2){er.textContent='نازناوێک بنووسە (لانیکەم ٢ پیت).';b.disabled=false;return}
+      if(g('acr').length<2){er.textContent='تکایە بنووسە Klil ت لە ڕێگای کێوە ناسی (ناوی کەس، گرووپ یان کەناڵ).';b.disabled=false;try{document.getElementById('acr').focus()}catch(e){}return}
       const f=await sb.rpc('name_free',{p_username:user,p_nick:nick});
       if(f.error)throw f.error;
       if(!f.data.username){er.textContent='ئەم ناوی بەکارهێنەرە گیراوە، یەکێکی تر هەڵبژێرە.';b.disabled=false;return}
