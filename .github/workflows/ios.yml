@@ -72,6 +72,44 @@ jobs:
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
 
+      - name: Register a device (needed once for signing)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          export KEY_PATH="$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          cat > "$RUNNER_TEMP/dev.rb" <<'RB'
+          require "openssl"; require "json"; require "base64"; require "net/http"; require "uri"
+          kid = ENV["ASC_KEY_ID"]; iss = ENV["ASC_ISSUER_ID"]
+          key = OpenSSL::PKey::EC.new(File.read(ENV["KEY_PATH"]))
+          b64 = ->(s) { Base64.urlsafe_encode64(s).delete("=") }
+          now = Time.now.to_i
+          h = b64.(JSON.dump({ alg: "ES256", kid: kid, typ: "JWT" }))
+          pl = b64.(JSON.dump({ iss: iss, iat: now, exp: now + 900, aud: "appstoreconnect-v1" }))
+          der = key.sign(OpenSSL::Digest::SHA256.new, "#{h}.#{pl}")
+          seq = OpenSSL::ASN1.decode(der)
+          raw = seq.value.map { |i| i.value.to_s(2).rjust(32, "\0") }.join
+          jwt = "#{h}.#{pl}.#{b64.(raw)}"
+          api = ->(meth, path, body = nil) {
+            uri = URI("https://api.appstoreconnect.apple.com#{path}")
+            req = (meth == :get ? Net::HTTP::Get : Net::HTTP::Post).new(uri)
+            req["Authorization"] = "Bearer #{jwt}"; req["Content-Type"] = "application/json"
+            req.body = JSON.dump(body) if body
+            res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(req) }
+            [res.code.to_i, (JSON.parse(res.body) rescue {})]
+          }
+          code, d = api.(:get, "/v1/devices?filter[platform]=IOS&limit=5")
+          abort("API error #{code}: #{d}") unless code == 200
+          if d["data"].to_a.empty?
+            code, d = api.(:post, "/v1/devices", { data: { type: "devices", attributes: { name: "Klil CI", udid: "00008101-000A1B2C3D4E5F60", platform: "IOS" } } })
+            puts "register device: #{code}"
+            abort("could not register device: #{d}") unless [201, 409].include?(code)
+          else
+            puts "devices already registered: #{d['data'].size}"
+          end
+          RB
+          ruby "$RUNNER_TEMP/dev.rb"
+
       - name: Signing settings (App target only)
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
