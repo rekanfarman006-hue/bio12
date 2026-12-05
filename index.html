@@ -2588,7 +2588,7 @@ app.addEventListener('click',e=>{
   if(a==='login'){V.forgot=0;V.acc=1;V.accMode='login';V.accWhy='';render();return}
   if(a==='me'){V.meY=scrollY;V.me=1;render();scrollTo(0,0);return}
   if(a==='resetme'){if(!confirm('هەموو وەڵامەکانت، هەڵەکانت و ئامارەکانت دەسڕدرێنەوە. دڵنیایت؟'))return;b.disabled=true;sb.rpc('reset_my_progress').then(r=>{b.disabled=false;if(r.error){toast(ERR.net);return}ST.prog={};ST.days={};ST.best={};ST.ans={};saveMe&&saveMe();toast('پێشکەوتنەکەت سڕایەوە');render()});return}
-  if(a==='delme'){const w=prompt('هەژمارەکەت بە تەواوی دەسڕدرێتەوە و ناگەڕێتەوە. بۆ دڵنیابوون بنووسە: DELETE');if(w!=='DELETE')return;b.disabled=true;sb.rpc('delete_my_account').then(r=>{if(r.error){b.disabled=false;toast(ERR.net);return}toast('هەژمارەکەت سڕایەوە');hardLogout('bio12-auth')});return}
+  if(a==='delme'){delSheet();return}
   if(a==='logout'){b.disabled=true;b.textContent='دەرچوون…';devRelease().then(()=>hardLogout('bio12-auth'));return}
   if(a==='offdl'){offDownload(b.dataset.s);return}
   if(a==='offall'){offAll();return}
@@ -4064,6 +4064,14 @@ function chatHdr(){const el=document.getElementById('chleft');if(el&&CHT.st)el.i
   if(CHT.st&&chatLeft()<=0&&V.sec==='chat'&&!document.querySelector('.chdone'))render()}
 function chatTime(t){const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString('en-GB',{day:'numeric',month:'numeric'})+' '+hm}
 function chatUrl(p){try{return sb.storage.from('chat').getPublicUrl(p).data.publicUrl}catch(e){return '#'}}
+function delSheet(){const o=document.createElement('div');o.className='repov';o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,20,40,.55);display:flex;align-items:center;justify-content:center;padding:20px';
+  o.innerHTML='<div class="card stack" style="max-width:380px;width:100%;gap:10px;direction:rtl"><b style="font-size:18px;color:var(--bad)">سڕینەوەی هەژمار</b><p class="muted" style="margin:0">هەژمارەکەت و هەموو پێشکەوتنەکەت بە تەواوی دەسڕدرێنەوە و ناگەڕێنەوە. بۆ دڵنیابوون لە خوارەوە بنووسە <b dir="ltr">DELETE</b></p><input id="delin" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="DELETE" style="text-align:center"><div class="muted" id="delerr" style="color:var(--bad);font-size:13px;min-height:16px"></div><button class="btn" id="delgo" style="background:var(--bad);color:#fff">سڕینەوەی هەژمار</button><button class="btn alt" id="delno">پاشگەزبوونەوە</button></div>';
+  document.body.appendChild(o);const close=()=>o.remove();
+  o.querySelector('#delno').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});
+  o.querySelector('#delgo').onclick=()=>{const v=(o.querySelector('#delin').value||'').trim().toUpperCase(),er=o.querySelector('#delerr'),g=o.querySelector('#delgo');
+    if(v!=='DELETE'){er.textContent='تکایە DELETE بنووسە';return}
+    g.disabled=true;g.textContent='دەسڕدرێتەوە…';
+    sb.rpc('delete_my_account').then(r=>{if(r.error){g.disabled=false;g.textContent='سڕینەوەی هەژمار';er.textContent=/admin/.test(r.error.message||'')?'هەژماری ئەدمین ناسڕدرێتەوە':ERR.net;return}close();toast('هەژمارەکەت سڕایەوە');hardLogout('bio12-auth')},()=>{g.disabled=false;g.textContent='سڕینەوەی هەژمار';er.textContent=ERR.net})}}
 function chatBlk(){try{return JSON.parse(localStorage.getItem('klil_blocked')||'[]')}catch(e){return []}}
 function chatMsg(m){const me=ST.user&&m.user_id===ST.user.id;let f='';if(!me&&m.user_id&&chatBlk().includes(m.user_id))return '';
   if(m.kind==='image'&&m.file_path){const u=chatUrl(m.file_path);f='<a class="cmimg" href="'+u+'"><img loading="lazy" src="'+u+'" alt=""></a>'}
@@ -4149,7 +4157,7 @@ function p7Click(a,b){
   if(a==='chfx'){if(CHT.file&&CHT.file.url)try{URL.revokeObjectURL(CHT.file.url)}catch(e){};CHT.file=null;chatKeep();return true}
   if(a==='chsend'){chatSend();return true}
   if(a==='chdel'){const id=+b.dataset.id;sb.rpc('chat_delete',{p_id:id}).then(r=>{if(r.error){toast(ERR.net);return}const L=CHT.msgs[CHT.room]||[];const i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1);chatPaint(false)},()=>toast(ERR.net));return true}
-  if(a==='chblk'){const u=b.dataset.u;if(!u)return true;if(!confirm('ئەم کەسە بلۆک بکەیت؟ ئیتر نامەکانی نابینیت.'))return true;const L=chatBlk();if(!L.includes(u))L.push(u);try{localStorage.setItem('klil_blocked',JSON.stringify(L))}catch(e){}toast('بلۆک کرا');chatPaint(false);return true}
+  if(a==='chblk'){const u=b.dataset.u;if(!u)return true;const L=chatBlk();if(!L.includes(u))L.push(u);try{localStorage.setItem('klil_blocked',JSON.stringify(L))}catch(e){}toast('بلۆک کرا');chatPaint(false);return true}
   if(a==='chunblk'){try{localStorage.removeItem('klil_blocked')}catch(e){}toast('هەموو بلۆکەکان لابران');render();return true}
   if(a==='chrep'){sb.rpc('chat_report',{p_id:+b.dataset.id}).then(()=>toast('سوپاس، ئەدمین سەیری دەکات.'),()=>toast(ERR.net));return true}
   return false}
