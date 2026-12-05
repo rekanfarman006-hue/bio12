@@ -4064,20 +4064,22 @@ function chatHdr(){const el=document.getElementById('chleft');if(el&&CHT.st)el.i
   if(CHT.st&&chatLeft()<=0&&V.sec==='chat'&&!document.querySelector('.chdone'))render()}
 function chatTime(t){const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:d.toLocaleDateString('en-GB',{day:'numeric',month:'numeric'})+' '+hm}
 function chatUrl(p){try{return sb.storage.from('chat').getPublicUrl(p).data.publicUrl}catch(e){return '#'}}
-function chatMsg(m){const me=ST.user&&m.user_id===ST.user.id;let f='';
+function chatBlk(){try{return JSON.parse(localStorage.getItem('klil_blocked')||'[]')}catch(e){return []}}
+function chatMsg(m){const me=ST.user&&m.user_id===ST.user.id;let f='';if(!me&&m.user_id&&chatBlk().includes(m.user_id))return '';
   if(m.kind==='image'&&m.file_path){const u=chatUrl(m.file_path);f='<a class="cmimg" href="'+u+'"><img loading="lazy" src="'+u+'" alt=""></a>'}
   if(m.kind==='pdf'&&m.file_path)f='<a class="cmpdf" href="'+chatUrl(m.file_path)+'" target="_blank" rel="noopener"><span class="pdfi">PDF</span><span><b dir="auto">'+esc(m.file_name||'فایل.pdf')+'</b><small>کرتە بکە بۆ کردنەوە</small></span></a>';
   return '<div class="cm'+(me?' me':'')+'" data-id="'+m.id+'"><div class="cmh"><b>'+esc(me?'تۆ':m.nick||'قوتابی')+'</b><span class="num">'+chatTime(m.created_at)+'</span></div>'+f+
    (m.body?'<div class="cmb" dir="auto">'+esc(m.body).replace(/\n/g,'<br>')+'</div>':'')+
-   '<div class="cma">'+(me||(ST.prof&&ST.prof.is_admin)?'<button data-fx="chdel" data-id="'+m.id+'">سڕینەوە</button>':'')+(me?'':'<button data-fx="chrep" data-id="'+m.id+'">ڕیپۆرت</button>')+'</div></div>'}
+   '<div class="cma">'+(me||(ST.prof&&ST.prof.is_admin)?'<button data-fx="chdel" data-id="'+m.id+'">سڕینەوە</button>':'')+(me?'':'<button data-fx="chrep" data-id="'+m.id+'">ڕیپۆرت</button><button data-fx="chblk" data-u="'+esc(m.user_id||'')+'">بلۆک</button>')+'</div></div>'}
 function viewChat(){
   let h=hdrX('گفتوگۆ','پرسیار بکە و یارمەتی یەکتر بدەن')+'<div class="wrap chwrap">';
   if(!ST.user)return h+'<div class="card stack" style="margin-top:14px"><b>بۆ گفتوگۆ پێویستە بچیتە ژوورەوە.</b><button class="btn dark" data-fx="tdone" data-m="login">چوونەژوورەوە</button></div></div>';
   h+='<div class="fochips chrooms">'+CHAT_ROOMS().map(r=>'<button data-fx="chroom" data-r="'+r[0]+'" aria-pressed="'+(CHT.room===r[0])+'">'+esc(r[1])+'</button>').join('')+'</div>';
-  if(!load('klil_chat_rules',0))h+='<div class="card chrules"><b>یاساکانی گفتوگۆ</b><ul><li>تەنها پرسیاری خوێندن و داوای PDF و سەرچاوە.</li><li>هەر نامەیەک لە <span class="num">100</span> وشە زیاتر نابێت.</li><li>ڕۆژانە <span class="num">40</span> خولەک و <span class="num">20</span> نامە. کات تەنها ئەو کاتە دەژمێردرێت کە لە ناو گفتوگۆدایت.</li><li>وشەی ناشیرین ڕێگەی پێنادرێت و خۆکارانە ڕیپۆرت دەکرێت.</li><li>ڕێز لە هەمووان بگرە. نامەی ناشیرین ڕیپۆرت بکە.</li></ul><button class="btn" data-fx="chrules">تێگەیشتم</button></div>';
+  if(!load('klil_chat_rules',0))h+='<div class="card chrules"><b>یاساکانی گفتوگۆ</b><ul><li>تەنها پرسیاری خوێندن و داوای PDF و سەرچاوە.</li><li>هەر نامەیەک لە <span class="num">100</span> وشە زیاتر نابێت.</li><li>ڕۆژانە <span class="num">40</span> خولەک و <span class="num">20</span> نامە. کات تەنها ئەو کاتە دەژمێردرێت کە لە ناو گفتوگۆدایت.</li><li>وشەی ناشیرین ڕێگەی پێنادرێت و خۆکارانە ڕیپۆرت دەکرێت.</li><li>ڕێز لە هەمووان بگرە. نامەی ناشیرین ڕیپۆرت بکە، یان نێرەرەکەی بلۆک بکە.</li></ul><button class="btn" data-fx="chrules">تێگەیشتم</button></div>';
   const S=CHT.st;
   if(S&&S.banned)return h+'<div class="card chdone"><b>ئەدمین ناردنی نامەی بۆ هەژمارەکەت ڕاگرتووە.</b></div></div>';
   if(S&&chatLeft()<=0)return h+'<div class="card chdone stack" style="text-align:center;align-items:center"><span style="font-size:34px">⏳</span><b>کاتی گفتوگۆی ئەمڕۆت تەواو بوو</b><span class="muted"><span class="num">40</span> خولەکی ئەمڕۆت بەکارهێنا. سبەینێ دووبارە دەکرێتەوە. ئێستا کاتی خوێندنە!</span><button class="btn dark" data-sec="bank">بڕۆ بۆ ئەسیلەکان</button></div></div>';
+  if(chatBlk().length)h+='<div class="muted" style="font-size:12px;text-align:center;margin:6px 0">'+chatBlk().length+' کەس بلۆک کراون · <button class="linkbtn" data-fx="chunblk">لابردنی بلۆک</button></div>';
   h+='<div class="chmeta" id="chleft">'+(S?'':'…')+'</div><div id="chlist" class="chlist"><div class="muted chempty">چاوەڕێ بکە…</div></div></div>';
   const can=!S||S.can_send;
   h+='<div class="chbox">'+(can?
@@ -4147,6 +4149,8 @@ function p7Click(a,b){
   if(a==='chfx'){if(CHT.file&&CHT.file.url)try{URL.revokeObjectURL(CHT.file.url)}catch(e){};CHT.file=null;chatKeep();return true}
   if(a==='chsend'){chatSend();return true}
   if(a==='chdel'){const id=+b.dataset.id;sb.rpc('chat_delete',{p_id:id}).then(r=>{if(r.error){toast(ERR.net);return}const L=CHT.msgs[CHT.room]||[];const i=L.findIndex(x=>x.id===id);if(i>=0)L.splice(i,1);chatPaint(false)},()=>toast(ERR.net));return true}
+  if(a==='chblk'){const u=b.dataset.u;if(!u)return true;if(!confirm('ئەم کەسە بلۆک بکەیت؟ ئیتر نامەکانی نابینیت.'))return true;const L=chatBlk();if(!L.includes(u))L.push(u);try{localStorage.setItem('klil_blocked',JSON.stringify(L))}catch(e){}toast('بلۆک کرا');chatPaint(false);return true}
+  if(a==='chunblk'){try{localStorage.removeItem('klil_blocked')}catch(e){}toast('هەموو بلۆکەکان لابران');render();return true}
   if(a==='chrep'){sb.rpc('chat_report',{p_id:+b.dataset.id}).then(()=>toast('سوپاس، ئەدمین سەیری دەکات.'),()=>toast(ERR.net));return true}
   return false}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='chin'&&matchMedia('(pointer:fine)').matches){e.preventDefault();chatSend()}});
