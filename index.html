@@ -1067,7 +1067,12 @@ header.hhome .in{gap:8px}.hme{display:flex;align-items:center;gap:10px;border:0;
 .prr{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-size:16px}.prr:last-child{border-bottom:0}.prr b{font-size:18px}
 .prr.on{background:rgba(25,135,84,.12);color:#198754;font-weight:800}.prr.sun{opacity:.65}
 .prsel{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-size:16px}
-.prnot{border:1px solid var(--line);border-radius:14px}.tgl{margin-inline-start:auto;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.2s}.tgl i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.tgl.on{background:#198754}.tgl.on i{inset-inline-start:21px}
+.prnot{border:1px solid var(--line);border-radius:14px}.tbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 2px}.tchip{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 12px;font:inherit;font-size:13px;font-weight:800;color:var(--fg)}.tchip.on{border-color:var(--brand);background:var(--goldsoft)}.tchip .tgl{width:36px;height:22px;margin:0}.tchip .tgl i{top:3px;width:16px;height:16px}.tchip .tgl.on i{inset-inline-start:17px}
+.ck{width:22px;height:22px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;line-height:1;color:#fff;background:var(--surface)}.ck.on{background:#198754;border-color:#198754}
+.row.sel,.trow.sel{border-color:#198754;box-shadow:0 0 0 1px #198754 inset}.chev{flex:none;color:var(--muted);font-size:20px;line-height:1;transition:transform .2s;margin-top:-8px}.chev.op{transform:rotate(180deg);margin-top:8px}
+.tops{display:flex;flex-direction:column;gap:6px;margin:-2px 0 4px;padding-inline-start:14px;border-inline-start:2px solid var(--line);margin-inline-start:20px}.trow{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;width:100%;text-align:start;font:inherit;color:var(--fg)}.trow .tt{flex:1;min-width:0}.trow b{display:block;font-weight:800;font-size:14px;line-height:1.45}.trow span{font-size:12.5px;color:var(--muted)}.trow.all{background:var(--surface2);flex-direction:column;align-items:flex-start;gap:0}.trow:disabled{opacity:.7}
+.selbar{position:fixed;left:10px;right:10px;bottom:calc(66px + var(--sab));z-index:7;display:flex;align-items:center;gap:8px;max-width:620px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 8px 28px rgba(0,0,0,.18)}.selbar .st{flex:1;min-width:0;display:flex;flex-direction:column}.selbar .st small{font-size:12px;color:var(--muted)}.selbar .btn{width:auto;padding:10px 14px;margin:0;white-space:nowrap}
+.tgl{margin-inline-start:auto;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.2s}.tgl i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}.tgl.on{background:#198754}.tgl.on i{inset-inline-start:21px}
 .qlist{display:flex;flex-direction:column;gap:8px;margin:12px 0 20px}.qs{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;font:inherit;text-align:start}
 .qno{width:36px;height:36px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;font-weight:800;flex:none}.qnm{display:flex;flex-direction:column}.qnm b{font-family:"Noto Naskh Arabic","Geeza Pro","Amiri",serif;font-size:19px;font-weight:700}.qnm small{color:var(--muted);font-size:12.5px}
 .qlast{margin-top:12px;width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:0;border-radius:16px;padding:12px 16px;color:#fff;font:inherit;background:linear-gradient(135deg,#0F5132,#198754)}.qlast b{font-family:"Noto Naskh Arabic","Geeza Pro","Amiri",serif;font-size:20px}
@@ -1522,6 +1527,16 @@ function plan(){if(ST.prof&&ST.prof.exam_date==='2027-06-03')ST.prof.exam_date='
 function srcLabel(q){const e=EX[q.ex];return 'وەزاری '+e.year+' · '+e.round+' · پرسیاری '+q.n}
 function done_(id){const p=ST.prog[id];return !!(p&&(p.c+p.w)>0)}
 function statsFor(list){let seen=0,ok=0;list.forEach(q=>{const p=ST.prog[q.id];if(p&&(p.c+p.w)>0){seen++;if(p.last)ok++}});return {n:list.length,seen,ok,pct:seen?Math.round(ok/seen*100):0}}
+const tName=t=>String(t||'').replace(/^\d+\s+/,'');
+function topsOf(k){const m={};let n=0;QS.forEach(q=>{if(q.s===k){n++;const t=q.t||'99 هی تر';(m[t]=m[t]||[]).push(q)}});const L=Object.keys(m).sort().map(t=>[t,m[t]]);return (L.length>1&&L.some(x=>x[0]!=='99 هی تر'))?L:[]}
+let UNS=+load('klil_uns',0)||0,SELM=0,SEL=new Set(),SELS='';
+function flt(ids){return UNS?ids.filter(id=>!done_(id)):ids}
+function goIds(title,ids){ids=flt(ids);if(!ids.length){toast(UNS?'هەموو پرسیارەکانی ئەم بەشەت کردووە 👏':'هیچ پرسیارێک نییە');return}yearPick(title+(UNS?' · نەکراوەکان':''),ids)}
+function selFix(){if(SELS!==CUR){SELS=CUR;SEL=new Set();SELM=0}}
+function selIds(){const o=new Set();SEL.forEach(k=>{const p=k.split('|');QS.forEach(q=>{if(p[0]==='s'?q.s===p[1]:(q.s===p[1]&&(q.t||'99 هی تر')===p[2]))o.add(q.id)})});return [...o]}
+function cntTx(L){const n=L.length,m=UNS?L.filter(q=>!done_(q.id)).length:n;return '<span class="num">'+n+'</span> پرسیار'+(UNS?' · ماوە <span class="num">'+m+'</span>':'')}
+function tBar(){return '<div class="tbar"><button class="tchip'+(UNS?' on':'')+'" data-act="unstg">تەنها نەکراوەکان<span class="tgl'+(UNS?' on':'')+'"><i></i></span></button><button class="tchip'+(SELM?' on':'')+'" data-act="selm"><span class="ck'+(SELM?' on':'')+'">'+(SELM?'✓':'')+'</span>چەند بەشێک پێکەوە</button></div>'}
+function selBar(){if(!SELM)return '';const ids=flt(selIds());return '<div style="height:96px"></div><div class="selbar"><div class="st"><b><span class="num">'+ids.length+'</span> پرسیار</b><small>'+(SEL.size?'<span class="num">'+SEL.size+'</span> بەش هەڵبژێردراوە':'وانە یان سەرەبابەتەکان دیاری بکە')+'</small></div><button class="btn alt" data-act="selx">داخستن</button><button class="btn dark" data-act="selgo"'+(ids.length?'':' disabled')+'>دەست پێبکە</button></div>'}
 function inReview(id){const p=ST.prog[id];return !!(p&&p.box>=1)}
 function inCur(id){const q=BYID[id];return !!(q&&q.sub===CUR)}
 function dueIds(){const t=todayStr();return Object.keys(ST.prog).filter(id=>inCur(id)&&!(BYID[id]&&isX(BYID[id].sub,BYID[id].s))&&inReview(id)&&ST.prog[id].due&&ST.prog[id].due<=t)}
@@ -1587,7 +1602,7 @@ function showX(){return !!load('klil_showx',false)}
 function isX(sub,sec){if(sec!=null&&/^0(\.|$)/.test(String(sec)))return true;if(showX()||sec==null||sec==='')return false;const L=EXCL[sub||'bio'];if(!L)return false;sec=String(sec);return L.some(p=>sec===p||sec.startsWith(p+'.'))}
 function fcSecKey(c){if(c.sec==null||c.sec==='')return String(c.ch);const v=String(c.sec);return v.includes('.')?v:c.ch+'.'+v}
 function applyBase(exams,index){ST.rawB=[exams,index];ALLEX=exams.map(e=>Object.assign({sub:'bio'},e));EX={};ALLEX.forEach(e=>{e.year='⁦'+e.year+'⁩';EX[e.id]=e});
-  const old=BYID;const all=index.map(r=>{const o=old[r[0]],q={id:r[0],ex:r[1],n:r[2],s:(XQ.has(r[0])&&!showX())?'0.x':r[3],sub:r[5]||'bio'};if(o&&o.full){Object.keys(o).forEach(k=>{if(!(k in q))q[k]=o[k]})}return q});BYID={};all.forEach(q=>BYID[q.id]=q);ALLQS=all.filter(q=>!isX(q.sub,q.s));setSub(CUR,1)}
+  const old=BYID;const all=index.map(r=>{const o=old[r[0]],q={id:r[0],ex:r[1],n:r[2],s:(XQ.has(r[0])&&!showX())?'0.x':r[3],sub:r[5]||'bio',t:r[6]||''};if(o&&o.full){Object.keys(o).forEach(k=>{if(!(k in q))q[k]=o[k]})}return q});BYID={};all.forEach(q=>BYID[q.id]=q);ALLQS=all.filter(q=>!isX(q.sub,q.s));setSub(CUR,1)}
 function applyBodies(rows){rows.forEach(x=>{const q=BYID[x.id];if(q){Object.assign(q,x.body);q.full=1}})}
 const DEF_PICK=()=>({mode:'sec',c:+Object.keys(CH)[0]||1,secs:[],from:SEC[SECK[0]]?SEC[SECK[0]][1]||1:1,to:SEC[SECK[1]]?SEC[SECK[1]][1]||10:10});
 function savePick(){save(CUR==='bio'?'bio_pick':'bio_pick_'+CUR,ST.pick)}
@@ -2099,15 +2114,20 @@ function viewHome(){
    '<p class="muted" style="font-size:13px;margin-top:18px">پرسیارەکان هی ئەزموونە گشتییەکانی وەزارەتی پەروەردەن. ڕوونکردنەوەکان بەپێی '+esc(SUBJ_META[CUR].book)+' نووسراون.</p></div>';
 }
 function viewChapters(){
-  return header('بەندەکان',subName()+' · پرسیارەکان بەپێی کتێب ڕیزکراون',false,accBtn())+'<div class="wrap">'+subBar()+lockBar()+
+  selFix();return header('بەندەکان',subName()+' · پرسیارەکان بەپێی کتێب ڕیزکراون',false,accBtn())+'<div class="wrap">'+subBar()+lockBar()+tBar()+(SELM?'<p class="muted" style="font-size:13px;margin:6px 2px 0">بەندێک بکەرەوە و وانە یان سەرەبابەتەکان دیاری بکە. دەتوانیت لە چەند بەندێکی جیاوازەوە هەڵبژێریت.</p>':'')+
    UNIT.map(u=>'<div class="unit">'+u[1]+'</div><div class="stack">'+u[2].map(c=>{const L=QS.filter(q=>chOf(q)===c),s=statsFor(L),open=canCh(c);
-     return '<button class="row" data-act="chap" data-c="'+c+'"><div class="ix num">'+dch(c)+'</div><div class="tx"><b>'+CH[c]+'</b><span><span class="num">'+L.length+'</span> پرسیار'+(s.seen?' · کراوە <span class="num">'+s.seen+'</span> · ڕاست <span class="num">'+s.pct+'%</span>':'')+'</span>'+(s.seen?'<div class="bar"><i style="width:'+(s.seen/L.length*100)+'%"></i></div>':'')+'</div>'+(open?'':'<span class="lock">'+ic('lock')+'</span>')+'</button>'}).join('')+'</div>').join('')+'</div>';
+     return '<button class="row" data-act="chap" data-c="'+c+'"><div class="ix num">'+dch(c)+'</div><div class="tx"><b>'+CH[c]+'</b><span><span class="num">'+L.length+'</span> پرسیار'+(s.seen?' · کراوە <span class="num">'+s.seen+'</span> · ڕاست <span class="num">'+s.pct+'%</span>':'')+'</span>'+(s.seen?'<div class="bar"><i style="width:'+(s.seen/L.length*100)+'%"></i></div>':'')+'</div>'+(open?'':'<span class="lock">'+ic('lock')+'</span>')+'</button>'}).join('')+'</div>').join('')+selBar()+'</div>';
 }
-function viewChapter(c){
+function viewChapter(c){selFix();
   const secs=SECK.filter(k=>+k.split('.')[0]===c);const L=QS.filter(q=>chOf(q)===c);
-  return header('بەندی '+dch(c),CH[c],true)+'<div class="wrap"><div class="stack" style="margin-top:16px">'+
-   '<button class="btn" data-act="runch" data-c="'+c+'">'+(CUR==='eng'&&c===8?'هەموو ئیپسۆدەکان پێکەوە':'هەموو پرسیارەکانی ئەم بەندە')+' ('+L.length+')</button>'+
-   secs.map(k=>{const S=QS.filter(q=>q.s===k),s=statsFor(S);return '<button class="row" data-act="runsec" data-s="'+k+'"'+(S.length?'':' disabled style="opacity:.55"')+'><div class="ix num" style="font-size:13px">'+dsec(k)+'</div><div class="tx"><b>'+SEC[k][0]+'</b><span>'+(S.length?'<span class="num">'+S.length+'</span> پرسیار':'هیچ پرسیارێک نەهاتووە')+(pgOf(k)?' · کتێب لاپەڕە <span class="num">'+SEC[k][1]+'</span>':'')+(s.seen?' · ڕاست <span class="num '+pctCls(s.pct)+'">'+s.pct+'%</span>':'')+'</span></div></button>'}).join('')+'</div></div>';
+  const ck=k=>SELM?'<span class="ck'+(SEL.has(k)?' on':'')+'">'+(SEL.has(k)?'✓':'')+'</span>':'';
+  return header('بەندی '+dch(c),CH[c],true)+'<div class="wrap">'+tBar()+'<div class="stack" style="margin-top:10px">'+
+   (SELM?'':'<button class="btn" data-act="runch" data-c="'+c+'">'+(CUR==='eng'&&c===8?'هەموو ئیپسۆدەکان پێکەوە':'هەموو پرسیارەکانی ئەم بەندە')+' ('+(UNS?L.filter(q=>!done_(q.id)).length:L.length)+')</button>')+
+   secs.map(k=>{const S=QS.filter(q=>q.s===k),s=statsFor(S),T=topsOf(k),open=SELM||V.secOpen===k,sk='s|'+k;
+     let h='<button class="row'+(SELM&&SEL.has(sk)?' sel':'')+'" data-act="'+(SELM?'selk':(T.length?'secx':'runsec'))+'" data-s="'+k+'" data-k="'+esc(sk)+'"'+(S.length?'':' disabled style="opacity:.55"')+'>'+ck(sk)+'<div class="ix num" style="font-size:13px">'+dsec(k)+'</div><div class="tx"><b>'+SEC[k][0]+'</b><span>'+(S.length?cntTx(S):'هیچ پرسیارێک نەهاتووە')+(T.length?' · <span class="num">'+T.length+'</span> سەرەبابەت':'')+(pgOf(k)?' · کتێب لاپەڕە <span class="num">'+SEC[k][1]+'</span>':'')+(s.seen?' · ڕاست <span class="num '+pctCls(s.pct)+'">'+s.pct+'%</span>':'')+'</span>'+(s.seen?'<div class="bar"><i style="width:'+(s.seen/S.length*100)+'%"></i></div>':'')+'</div>'+(T.length&&!SELM?'<span class="chev'+(open?' op':'')+'">⌄</span>':'')+'</button>';
+     if(T.length&&open){h+='<div class="tops">'+(SELM?'':'<button class="trow all" data-act="runsec" data-s="'+k+'"><b>هەموو پرسیارەکانی ئەم وانەیە</b><span>'+cntTx(S)+'</span></button>')+
+       T.map(([t,Q])=>{const st=statsFor(Q),tk='t|'+k+'|'+t,dis=SELM&&SEL.has(sk);return '<button class="trow'+(SELM&&(SEL.has(tk)||dis)?' sel':'')+'" data-act="'+(SELM?'selk':'runtop')+'" data-s="'+k+'" data-t="'+esc(t)+'" data-k="'+esc(tk)+'"'+(dis?' disabled':'')+'>'+(SELM?'<span class="ck'+(SEL.has(tk)||dis?' on':'')+'">'+(SEL.has(tk)||dis?'✓':'')+'</span>':'')+'<div class="tt"><b dir="auto">'+esc(tName(t))+'</b><span>'+cntTx(Q)+(st.seen?' · ڕاست <span class="num '+pctCls(st.pct)+'">'+st.pct+'%</span>':'')+'</span>'+(st.seen?'<div class="bar"><i style="width:'+(st.seen/Q.length*100)+'%"></i></div>':'')+'</div></button>'}).join('')+'</div>'}
+     return h}).join('')+'</div>'+selBar()+'</div>';
 }
 function viewExams(){
   return header('ئەسیلەکان',subName()+' · ئەسیلە تەواوەکانی وەزارەت',false,accBtn())+'<div class="wrap">'+subBar()+lockBar()+YEARS.slice().reverse().map(y=>'<div class="unit">'+y+'</div><div class="stack">'+
@@ -2553,8 +2573,15 @@ app.addEventListener('click',e=>{
   if(a==='logdone'){const x=ST.log.find(z=>z.id==b.dataset.id);if(!x)return;x.done=!x.done;render();sb.from('study_log').update({done:x.done}).eq('id',x.id).then(r=>{if(r.error)toast(ERR.net)});return}
   if(a==='logdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='سڕینەوە؟';return}const id=+b.dataset.id;ST.log=ST.log.filter(z=>z.id!==id);render();sb.from('study_log').delete().eq('id',id).then(r=>{if(r.error)toast(ERR.net)});return}
   if(a==='chap'){const c=+b.dataset.c;if(needLock(c))return;V.stack.push({v:'chap',c});render();scrollTo(0,0);return}
-  if(a==='runch'){const c=+b.dataset.c;yearPick('بەندی '+dch(c),QS.filter(q=>chOf(q)===c).map(q=>q.id));return}
-  if(a==='runsec'){const s=b.dataset.s;if(needLock(+s.split('.')[0]))return;yearPick(dsec(s)+' · '+SEC[s][0],QS.filter(q=>q.s===s).map(q=>q.id));return}
+  if(a==='runch'){const c=+b.dataset.c;goIds('بەندی '+dch(c),QS.filter(q=>chOf(q)===c).map(q=>q.id));return}
+  if(a==='runsec'){const s=b.dataset.s;if(needLock(+s.split('.')[0]))return;goIds(dsec(s)+' · '+SEC[s][0],QS.filter(q=>q.s===s).map(q=>q.id));return}
+  if(a==='runtop'){const s=b.dataset.s,t=b.dataset.t;if(needLock(+s.split('.')[0]))return;goIds(tName(t),QS.filter(q=>q.s===s&&(q.t||'99 هی تر')===t).map(q=>q.id));return}
+  if(a==='secx'){const s=b.dataset.s;if(needLock(+s.split('.')[0]))return;V.secOpen=V.secOpen===s?null:s;render();return}
+  if(a==='unstg'){UNS=UNS?0:1;save('klil_uns',UNS);render();return}
+  if(a==='selm'){SELM=SELM?0:1;if(!SELM)SEL=new Set();render();return}
+  if(a==='selx'){SELM=0;SEL=new Set();render();return}
+  if(a==='selk'){const k=b.dataset.k,p=k.split('|');if(needLock(+p[1].split('.')[0]))return;if(SEL.has(k))SEL.delete(k);else{SEL.add(k);if(p[0]==='s')[...SEL].forEach(x=>{if(x.indexOf('t|'+p[1]+'|')===0)SEL.delete(x)})}const y=scrollY;render();scrollTo(0,y);return}
+  if(a==='selgo'){const ids=selIds();if(!ids.length)return;const chs=[...new Set(ids.map(id=>chOf(BYID[id])))];for(const c of chs){if(needLock(c))return}const n=SEL.size;SELM=0;SEL=new Set();goIds(n===1?'بەشی هەڵبژێردراو':'تێکەڵە · '+n+' بەش',ids);return}
   if(a==='exprac'||a==='exstart'){if(needLock(null))return;if(a==='exstart'&&needLogin())return;const ex=EX[b.dataset.e];start(ex.round+' '+ex.year,QS.filter(q=>q.ex===ex.id).sort((x,y)=>x.n-y.n).map(q=>q.id),a==='exstart'?'exam':'practice',ex.id);return}
   if(a==='runmist'||a==='runmistch'){let ids=reviewIds();if(a==='runmistch')ids=ids.filter(id=>chOf(BYID[id])===+b.dataset.c);start('هەڵەکانم',shuffle(ids),'practice');return}
   if(a==='prev'){if(RUN.i>0){RUN.i--;render();scrollTo(0,0)}return}
