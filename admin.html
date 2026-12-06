@@ -736,6 +736,10 @@ async function bulkRun(){const B=S.bulk,t=B.text,sent=bulkSent(t),L=(S.list||[])
     if(r.error)B.err++;else{sent.add(s.id);try{localStorage.setItem(bulkKey(t),JSON.stringify([...sent]))}catch(e){}}
     B.done++;if(B.done%3===0||B.done===B.total)render();await new Promise(z=>setTimeout(z,250))}
   B.run=0;B.fin=B.done-B.err;if(S.sup){S.sup.list=null;S.sup.loading=0}render()}
+function cfmAct(b,msg){if(b.dataset.arm==='1'){b.dataset.arm='';return true}
+  document.querySelectorAll('[data-arm="1"]').forEach(x=>{x.dataset.arm='';if(x.dataset.lbl)x.textContent=x.dataset.lbl});
+  b.dataset.lbl=b.textContent;b.dataset.arm='1';b.textContent='⚠️ '+msg+' دووبارە دابگرە';
+  setTimeout(()=>{if(b.dataset.arm==='1'){b.dataset.arm='';b.textContent=b.dataset.lbl}},5000);return false}
 function viewStudents(){
   const L=S.list||[],q=S.q.trim().toLowerCase(),fl=S.fl||'all';
   let F=L.filter(s=>!q||[s.username,s.nick,s.full_name].some(x=>String(x||'').toLowerCase().includes(q)));
@@ -1067,9 +1071,9 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
     const rows=S.sg.map((x,i)=>[i+1,x.full_name,x.gender==='m'?'کوڕ':'کچ',x.city,x.branch,x.study_place==='home'?'ماڵەوە':'قوتابخانە',x.school,"'"+x.phone,x.telegram,"'"+x.parent_phone,x.plan==='year'?'ساڵانە':'مانگانە',x.heard,x.note,RST[x.status][0],fmt(x.created_at)].map(q).join(','));
     const blob=new Blob(['\ufeff'+[H.map(q).join(',')].concat(rows).join('\r\n')],{type:'text/csv;charset=utf-8'});
     const a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download='course-signups.csv';document.body.appendChild(a2);a2.click();a2.remove();return}
-  if(a==='course'){b.disabled=true;const r=await sb.rpc('admin_set_course',{p_user:b.dataset.id,p_course:b.dataset.v==='1'});if(r.error){toast(r.error.message);b.disabled=false;return}
+  if(a==='course'){if(!cfmAct(b,b.dataset.v==='1'?'ئەم قوتابییە بکەیتە کۆرس؟ (Pro ـیش دەبێت)':'ئەم قوتابییە لە کۆرس لاببەیت؟'))return;b.disabled=true;const r=await sb.rpc('admin_set_course',{p_user:b.dataset.id,p_course:b.dataset.v==='1'});if(r.error){toast(r.error.message);b.disabled=false;return}
     const s=S.list.find(x=>x.id===b.dataset.id);s.course=b.dataset.v==='1';if(s.course)s.paid=true;render();toast(s.course?s.nick+' کرا بە قوتابیی کۆرس':s.nick+' لە کۆرس لابرا');return}
-  if(a==='paid'){b.disabled=true;const r=await sb.rpc('admin_set_paid',{p_user:b.dataset.id,p_paid:b.dataset.v==='1'});if(r.error){toast(r.error.message);b.disabled=false;return}
+  if(a==='paid'){if(!cfmAct(b,b.dataset.v==='1'?'ئەم هەژمارە چالاک بکەیت (Pro)؟':'ئەم هەژمارە ناچالاک بکەیت (Pro لادەبرێت)؟'))return;b.disabled=true;const r=await sb.rpc('admin_set_paid',{p_user:b.dataset.id,p_paid:b.dataset.v==='1'});if(r.error){toast(r.error.message);b.disabled=false;return}
     const s=S.list.find(x=>x.id===b.dataset.id);s.paid=b.dataset.v==='1';render();toast(s.paid?s.nick+' چالاک کرا':s.nick+' ناچالاک کرا');return}
 });
 app.addEventListener('input',e=>{if(e.target.id==='mtr'&&S.mt){S.mt.draft=e.target.value;return}if(e.target.id==='bulkt'&&S.bulk){S.bulk.text=e.target.value;S.bulk.arm=0;return}if(e.target.id==='sq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('sq');el.focus();el.setSelectionRange(pos,pos)}});
