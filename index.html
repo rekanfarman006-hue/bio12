@@ -1598,7 +1598,7 @@ if(IN_APP){try{const P=window.Capacitor.Plugins;
 const CK='bio_cache_v3';
 // topics the Ministry of Education left out of the 2025-2026 exams: hidden unless the student turns them back on
 const EXCL={bio:['9','10'],chem:['1','8','9'],phys:['8','9'],math:['5.4','6'],kurd:['1.10','2.5'],arab:['5'],eng:['7']};
-const XQ=new Set(['arab-2019-r1-37','arab-2018-r1-10','arab-2018-r0-3','arab-2020-r0-47','arab-2020-r2-14','arab-2022-r1-6','arab-2022-r2-6','arab-2022-r2-11','arab-2022-r2-30','arab-2023-r1-2','arab-2018-r0-17','arab-2018-r1-2','arab-2019-r0-49','arab-2019-r2-19']);
+const XQ=new Set(['kurd-2017-r2-17','arab-2019-r1-37','arab-2018-r1-10','arab-2018-r0-3','arab-2020-r0-47','arab-2020-r2-14','arab-2022-r1-6','arab-2022-r2-6','arab-2022-r2-11','arab-2022-r2-30','arab-2023-r1-2','arab-2018-r0-17','arab-2018-r1-2','arab-2019-r0-49','arab-2019-r2-19']);
 function showX(){return !!load('klil_showx',false)}
 function isX(sub,sec){if(sec!=null&&/^0(\.|$)/.test(String(sec)))return true;if(showX()||sec==null||sec==='')return false;const L=EXCL[sub||'bio'];if(!L)return false;sec=String(sec);return L.some(p=>sec===p||sec.startsWith(p+'.'))}
 function fcSecKey(c){if(c.sec==null||c.sec==='')return String(c.ch);const v=String(c.sec);return v.includes('.')?v:c.ch+'.'+v}
@@ -1895,7 +1895,7 @@ function imgView(u){if(!u)return;let o=document.getElementById('imgbox');if(o)o.
   const close=()=>{o.remove();document.removeEventListener('keydown',k)},k=e=>{if(e.key==='Escape')close()};o.addEventListener('click',close);document.addEventListener('keydown',k);document.body.appendChild(o)}
 document.addEventListener('click',e=>{const a=e.target.closest('a.cmimg');if(!a)return;e.preventDefault();e.stopPropagation();imgView(a.getAttribute('href'))},true);
 function proClick(a,b){
-  if(a==='prredeem'){const v=(document.getElementById('prcode')||{}).value||'';if(v.replace(/[^A-Za-z0-9]/g,'').length<10){toast('کۆدەکە 10 پیت و ژمارەیە');return true}
+  if(a==='prredeem'){const v=((document.getElementById('prcode')||{}).value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).toUpperCase();if(v.replace(/[^A-Za-z0-9]/g,'').length<10){toast('کۆدەکە 10 پیت و ژمارەیە');return true}
     b.disabled=true;sb.rpc('redeem_code',{p_code:v}).then(async r=>{b.disabled=false;const d=r.data||{};if(r.error||d.error){toast(d.error==='used'?'ئەم کۆدە پێشتر بەکارهاتووە.':d.error==='bad code'?'کۆدەکە هەڵەیە.':ERR.net);return}
       toast('پیرۆزە! هەژمارەکەت Pro کرا');try{const p=await sb.from('profiles').select('*').eq('id',ST.user.id).single();if(p.data)ST.prof=p.data}catch(e){}V.lock=0;render()},()=>{b.disabled=false;toast(ERR.net)});return true}
   if(a==='refset'){const txt=((document.getElementById('refin')||{}).value||'').trim();if(txt.length<2){toast('ناوەکە بنووسە');return true}
