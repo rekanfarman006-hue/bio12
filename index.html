@@ -1139,7 +1139,7 @@ html{height:100%;overflow:hidden!important}
 body{height:100%;min-height:0!important;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 .pw,.pw .katex,.pw .katex .base{white-space:nowrap}
-.lr.leq>span{display:inline-block;white-space:nowrap}
+.lr.leq>span{display:inline-block;white-space:nowrap}.lr.leq>span.eqh{margin-left:.9em}
 .abt p{margin:0 0 8px}.abt ul{margin:0 0 8px;padding-inline-start:18px;display:grid;gap:6px}.abt li{line-height:1.7}
 .katex{direction:ltr;unicode-bidi:isolate}
 .lsq{display:inline-block;white-space:nowrap;max-width:100%;vertical-align:baseline}
@@ -1399,28 +1399,51 @@ function listHtml(inner){return '<bdi dir="rtl" class="lsq">('+inner.split('،')
 function poemHtml(v){const L=v.split(/\s+\/\s+/).map(x=>x.trim()).filter(Boolean);return '<span class="poem">'+L.map(h=>'<span class="mis">'+fx0(h)+'</span>').join('')+'</span>'}
 const ARS=/[\u0600-\u06FF]/;
 function isVerse(v){if(!/\s\/\s/.test(v))return false;const P=v.split(/\s+\/\s+/);return P.length>=2&&P.length<=4&&P.every(x=>ARS.test(x)&&x.trim().length>=6)}
-function poemFx(t){if(!/\s\/\s/.test(t)||!ARS.test(t))return null;
+function poemFx(t){if(!/\s\/\s/.test(t)||!ARS.test(t)||/[→⇌⇄]/.test(t))return null;
   let d=0,st=-1;for(let i=0;i<t.length;i++){const c=t[i];if(c==='('){if(d===0)st=i;d++}else if(c===')'&&d>0){d--;if(d===0){const inner=t.slice(st+1,i);if(isVerse(inner))return fx(t.slice(0,st))+poemHtml(inner)+fx(t.slice(i+1))}}}
   const k=t.indexOf(' / '),pre=t.slice(0,k).replace(/[؟?:!]\s*$/,''),cut=Math.max(pre.lastIndexOf('؟'),pre.lastIndexOf(':'));
   if(cut>0){const rest=t.slice(cut+1).trim();return isVerse(rest)?fx(t.slice(0,cut+1))+poemHtml(rest):null}
   return isVerse(t)?poemHtml(t):null}
+// a Kurdish/Arabic question or option is always laid out right-to-left, even when it starts with a formula such as ΔH
+function qdir(t,sub){return (sub||CUR)!=='eng'&&/[؀-ۿ]/.test(String(t||'').replace(/[،؛؟]/g,''))?'rtl':'auto'}
+// a whole chemical equation, with Kurdish words such as «وزە» or «گەرمی» inside it and a ΔH value after it, becomes one left-to-right line of its own
+const EQT='(?:[0-9]+(?:\\.[0-9]+)?\\s?kJ(?:\\/mol)?|(?:[0-9]+\\/[0-9]+\\s?|[0-9½¼¾]*n?)\\(?[A-Z\\[](?:[A-Za-z0-9₀-₉⁰-⁹¹²³⁺⁻)\\[\\]·=≡\\-−_{}?]|\\((?![؀-ۿ]))*(?:\\([^()]*[؀-ۿ][^()]*\\)(?:\\((?:aq|s|g|l)\\))?)?|[0-9]*e⁻|\\.{2,}|…|وزە|گەرمی|\\([^()؀-ۿ]*[؀-ۿ][^()]*\\))',EQS=EQT+'(?:\\s*\\+\\s*'+EQT+')*';
+const EQR=new RegExp('(?:(?:\\(\\d\\)|\\d[-.)])\\s*)?'+EQS+'(?:\\s*[→⇌⇄⟶](?:\\([^()]{1,24}\\))?\\s*'+EQS+')+(?:\\s?\\([^()؀-ۿ]*[؀-ۿ][^()]*\\))?(?:\\s*[،,]?\\s*[Δ∆]H[^\\s=،]{0,6}\\s*=\\s*[−\\-+]?\\s*[0-9.]+\\s*(?:kJ(?:\\/mol)?)?)?');
+function eqKu(x){return x.split(/(\([^()]*[؀-ۿ][^()]*\)|[؀-ۿ][؀-ۿ\s‌]*[؀-ۿ]|[؀-ۿ])/).map((r,i)=>i%2?'<bdi dir="rtl">'+esc(r).replace(/(\d+(?:,\d+)*)(\s*-)/g,'<bdi>$1</bdi>$2')+'</bdi>':sx(esc(r))).join('')}
+function eqCut(t){if(MTON)return null;const m=EQR.exec(t);if(!m)return null;let e=m[0],a=m.index,b=a+e.length;
+  const bal=x=>(x.match(/\(/g)||[]).length-(x.match(/\)/g)||[]).length;
+  while(bal(e)<0&&/\)$/.test(e)){e=e.slice(0,-1);b--}
+  if(bal(e)>0&&/^\(/.test(e)){e=e.slice(1);a++}
+  if(/^\(/.test(e)&&/\)$/.test(e)&&bal(e.slice(1,-1))===0&&(()=>{let d=0;for(const c of e.slice(1,-1)){if(c==='(')d++;else if(c===')'){if(!d)return false;d--}}return true})()){e=e.slice(1,-1);a++;b--}
+  if((e.replace(/\([^()]*[؀-ۿ][^()]*\)/g,'').match(/[A-Z]/g)||[]).length<2||!/[→⇌⇄⟶]/.test(e))return null;
+  let pre=t.slice(0,a),post=t.slice(b);
+  if(/\(\s*$/.test(pre)&&/^\s*\)/.test(post)){pre=pre.replace(/\(\s*$/,'');post=post.replace(/^\s*\)/,'')}
+  pre=pre.replace(/\s+$/,'');post=post.replace(/^[\s،,.\/]+/,'').replace(/^[\s:؛.؟?!]+$/,'');
+  const P=e.replace(/\s*[،,]?\s*(?=[Δ∆]H)/,'\u0001').split(/\u0001|\s+(?=[→⇌⇄⟶])/);
+  return [pre,'<span class="lr leq" dir="ltr">'+P.map((x,i)=>'<span'+(/^[Δ∆]H/.test(x)?' class="eqh"':'')+'>'+eqKu(x.trim())+'</span>').join(' ')+'</span>',post]}
 function fx(t){t=String(t==null?'':t).replace(DXR,'(ﷺ)');{const P=poemFx(t);if(P!=null)return P}if(t.indexOf('،')>=0&&/[؀-ۿ]/.test(t.replace(/،/g,''))){const L=listSeg(t);if(L.length){let o='',last=0;L.forEach(([a,b,inner])=>{o+=fx0(t.slice(last,a))+listHtml(inner);last=b});return o+fx0(t.slice(last))}}return fx0(t)}
 function fx0(t){if(t.indexOf('؛')>=0&&/\{[^{}]*؛[^{}]*\}/.test(t)){let o='',last=0;t.replace(PWR,(m,pre,body,off)=>{o+=fx1(t.slice(last,off))+pwHtml(pre,body);last=off+m.length;return m});return o+fx1(t.slice(last))}return fx1(t)}
 function fx1(t){t=String(t==null?'':t);if(!/[؀-ۿ]/.test(t))return sx(esc(t));
+  {const E=eqCut(t);if(E){const f=x=>{if(/[؀-ۿ]/.test(x))return fx1(x);const m=x.match(/^\s*([\s\S]*?)([\s.:،؛؟!]*)$/);return m[1]?'<bdi dir="ltr">'+sx(esc(m[1]))+'</bdi>'+esc(m[2]):esc(m[2])};return f(E[0])+E[1]+f(E[2])}}
   // Kurdish words glued to a formula in brackets, e.g. Ea(پاشینە) or C(گرافیت), stay inside the formula
   const P=[];t=t.replace(/([A-Za-z0-9°′″⁰-⁹₀-₉⁺⁻)\]}])\(([؀-ۿ][^()]{0,40}?)\)/g,(m,a,k)=>{P.push(k);return a+'('+(P.length-1)+')'});
-  const back=h=>h.replace(/(\d+)/g,(m,i)=>'<bdi>'+esc(P[+i])+'</bdi>');
-  const lr=c=>{const L=c.match(/^([=≈:]\s*)(.+)$/);if(L&&/[؀-ۿ]/.test(t))return esc(L[1])+lr(L[2]);const T=c.match(/^(.+?)(\s*[=≈])$/);if(T&&/[؀-ۿ]/.test(t))return lr(T[1])+esc(T[2]);const q=c.length>22&&/[→⇌]/.test(c)&&/[A-Z][a-z]?[₀-₉⁰-⁹⁺⁻]|\(aq\)|\(s\)|\(g\)/.test(c);if(q)return '<span class="lr leq" dir="ltr">'+c.split(/(?=\s[→⇌]\s)/).map(p=>'<span>'+sx(esc(p))+'</span>').join(' ')+'</span>';return '<span class="lr'+(c.length>34?' lw':'')+'" dir="ltr">'+sx(esc(c))+'</span>'};
+  // IUPAC numbers before a Kurdish name (1,1- دوانە مەثیل ، 2,3- ...) keep the number first and the dash after it
+  const LOC=[];if(!MTON){t=t.replace(/(\d+(?:\s*,\s*\d+)*)(\s*-)(\s*)(?=[؀-ۿ])/g,(m,d,h,sp)=>{LOC.push(d);return '\ue002'+(LOC.length-1)+'\ue003'+'-'+(sp?'\u00a0':'\u2060')});
+  // a number glued to a name with a dash (فریۆن-12) stays after the name, it is not a minus sign
+  t=t.replace(/([؀-ۿ]\s?-\s?)(\d+(?:,\d+)*)(?![\d.])/g,(m,a,d)=>{LOC.push(d);return a+'\ue002'+(LOC.length-1)+'\ue003'});}
+  const back=h=>h.replace(/\ue000(\d+)\ue001/g,(m,i)=>'<bdi>'+esc(P[+i])+'</bdi>').replace(/\ue002(\d+)\ue003/g,(m,i)=>'<bdi>'+esc(LOC[+i])+'</bdi>');
+  const lr=c=>{const L=c.match(/^([=≈:<>≤≥]\s*)(.+)$/);if(L&&/[؀-ۿ]/.test(t))return esc(L[1])+lr(L[2]);const T=c.match(/^(.+?)(\s*[=≈<>≤≥])$/);if(T&&/[؀-ۿ]/.test(t))return lr(T[1])+esc(T[2]);const q=c.length>22&&/[→⇌]/.test(c)&&/[A-Z][a-z]?[₀-₉⁰-⁹⁺⁻]|\(aq\)|\(s\)|\(g\)/.test(c);if(q)return '<span class="lr leq" dir="ltr">'+c.split(/(?=\s[→⇌]\s)/).map(p=>'<span>'+sx(esc(p))+'</span>').join(' ')+'</span>';return '<span class="lr'+(c.length>34?' lw':'')+'" dir="ltr">'+sx(esc(c))+'</span>'};
   return back(t.replace(/[^؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+|[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+/g,run=>{
     if(/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/.test(run))return esc(run);
     let m=run.match(/^([\s.,:;!?،؛؟]*)([\s\S]*?)([\s.,:;!?،؛؟]*)$/),L=m[1],c=m[2],R=m[3];
-    const ub=(x=>{let d=0;for(const ch of x){if(ch==='(')d++;else if(ch===')'){if(!d)return true;d--}}return d>0})(c);if(!ub&&(((c.replace(/\d+/g,'').match(/[A-Za-z0-9]/g)||[]).length<2&&!/[∞√π∫≤≥≠]/.test(c))||/^\(?[A-E]\)?$/.test(c)))return (/[−\-+]\s*\d/.test(c)&&!/[()]/.test(c))?esc(L)+'<bdi dir="ltr">'+sx(esc(c))+'</bdi>'+esc(R):sx(esc(run));
+    const ub=(x=>{let d=0;for(const ch of x){if(ch==='(')d++;else if(ch===')'){if(!d)return true;d--}}return d>0})(c);if(!ub&&(((c.replace(/\d+|\d+/g,'').match(/[A-Za-z0-9]/g)||[]).length<2&&!/[∞√π∫≤≥≠]/.test(c))||/^\(?[A-E]\)?$/.test(c)))return ((/[−\-+]\s*\d/.test(c)&&!/[()]/.test(c))||/[A-Za-z][⁺⁻₀-₉⁰-⁹¹²³]|[⁺⁻]$/.test(c))?esc(L)+'<bdi dir="ltr">'+sx(esc(c))+'</bdi>'+esc(R):sx(esc(run));
     // a bracket that opens or closes a Kurdish part stays outside the left-to-right piece
     const st=[],cut=new Set();for(let i=0;i<c.length;i++){if(c[i]==='(')st.push(i);else if(c[i]===')'){if(st.length)st.pop();else cut.add(i)}}
     st.forEach(i=>cut.add(i));
-    let out='',buf='';const flush=()=>{const mm=buf.match(/^(\s*)([\s\S]*?)(\s*)$/);if(mm[2])out+=esc(mm[1])+((mm[2].replace(/\d+/g,'').match(/[A-Za-z0-9]/g)||[]).length<1?sx(esc(mm[2])):lr(mm[2]))+esc(mm[3]);else out+=esc(buf);buf=''};
+    let out='',buf='';const flush=()=>{const mm=buf.match(/^(\s*)([\s\S]*?)(\s*)$/);if(mm[2])out+=esc(mm[1])+((mm[2].replace(/\d+|\d+/g,'').match(/[A-Za-z0-9]/g)||[]).length<1?sx(esc(mm[2])):lr(mm[2]))+esc(mm[3]);else out+=esc(buf);buf=''};
     for(let i=0;i<c.length;i++){if(cut.has(i)){flush();out+=c[i]}else buf+=c[i]}flush();
-    return esc(L)+out+esc(R)}))}
+    // a full stop after a formula is kept apart from it, so «3 J/K.» is never read as «.3»
+    return esc(L)+out+(R[0]==='.'?'\u2009':'')+esc(R)}))}
 // a maths/chemistry step that starts with a formula and is mostly formula is shown left-to-right, Kurdish words kept whole
 function ltrLine(x,step){if(!step)return false;const s=x.replace(/[.،:]\s*$/,''),aw=(s.match(/[؀-ۿ]+/g)||[]).length,la=(s.match(/[A-Za-z0-9ΔπΣ°θωαλμρσφ]/g)||[]).length;
   if(/[=≈→⇒×÷]/.test(s)&&la>=2&&aw<=4)return true;if(!/^[\s(]*[A-Za-z0-9ΔΣπ√∫−-]/.test(s))return false;const ar=(s.match(/[؀-ۿ]/g)||[]).length;return ar<la}
@@ -2284,7 +2307,7 @@ function optsHTML(q,st){ // st: {pick, reveal, a}
   }
   if(q.ped){return '<div class="opts">'+PED.map((s,i)=>'<button class="opt'+cls(i)+'" data-pick="'+i+'"'+dis+'><span class="L">'+LET[i]+'</span><span class="ot ped">'+s+'</span></button>').join('')+'</div>'}
   const D=st.reveal&&ST.dist[q.id],tot=D?D.reduce((a,b)=>a+b,0):0,pc=i=>tot>=5?Math.round(D[i]/tot*100):null;
-  return '<div class="opts">'+q.o.map((o,i)=>{const P=pc(i);return '<button class="opt'+cls(i)+(P!=null?' hasp':'')+'" data-pick="'+i+'"'+dis+(P!=null?' style="--p:'+P+'%"':'')+'><span class="L">'+LET[i]+'</span><span class="ot" dir="auto">'+fx(o)+'</span>'+(P!=null?'<span class="pc num">'+P+'%</span>':'')+'</button>'}).join('')+'</div>'+(tot>=5?'<div class="pcnote muted">ڕێژەی هەڵبژاردنی <span class="num">'+tot+'</span> قوتابی (یەکەم وەڵامیان)</div>':'');
+  return '<div class="opts">'+q.o.map((o,i)=>{const P=pc(i);return '<button class="opt'+cls(i)+(P!=null?' hasp':'')+'" data-pick="'+i+'"'+dis+(P!=null?' style="--p:'+P+'%"':'')+'><span class="L">'+LET[i]+'</span><span class="ot" dir="'+qdir(o,q.sub)+'">'+fx(o)+'</span>'+(P!=null?'<span class="pc num">'+P+'%</span>':'')+'</button>'}).join('')+'</div>'+(tot>=5?'<div class="pcnote muted">ڕێژەی هەڵبژاردنی <span class="num">'+tot+'</span> قوتابی (یەکەم وەڵامیان)</div>':'');
 }
 function aiBtn(q){return '<button class="aibtn" data-act="ai" data-q="'+q.id+'">✦ پرسیار لە یاریدەدەری AI بکە</button>'}
 function qBody(q){
@@ -2293,7 +2316,7 @@ function qBody(q){
   const p=ST.prog[q.id];if(p&&p.box>=1)h+='<span class="tag" style="background:var(--badsoft);color:var(--bad)">پێداچوونەوە · قۆناغی '+p.box+'</span>';
   h+='</div>';
   if(q.p)h+='<details class="psg" open><summary>دەقی خوێندنەوە (Passage)</summary><div dir="ltr">'+esc(q.p)+'</div></details>';
-  h+='<p class="qtext" dir="auto">'+fx(q.q)+'</p>';
+  h+='<p class="qtext" dir="'+qdir(q.q,q.sub)+'">'+fx(q.q)+'</p>';
   if(q.img){if(ST.img[q.id])h+='<img class="qimg" alt="شێوەی پرسیارەکە" src="'+ST.img[q.id]+'">';else{h+='<div class="imgph">وێنەکە باردەکرێت…</div>';fetchImg(q.id)}}
   if(q.tbl){h+='<div class="tblwrap"><table class="qt" style="min-width:0"><thead><tr>'+q.tbl.h.map(x=>'<th dir="auto">'+fx(x)+'</th>').join('')+'</tr></thead><tbody>'+q.tbl.r.map(r=>'<tr>'+r.map(x=>'<td class="num" dir="auto">'+fx(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
   return h;
