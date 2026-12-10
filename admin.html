@@ -781,7 +781,7 @@ function natPanel(){const N=S.nat||{};if(!N.list&&!N.loading){S.nat={loading:1};
   if(N.loading&&!N.list)h+='<div class="muted">…</div>';
   L.forEach(x=>{const st=Date.parse(x.starts_at),en=st+x.dur_min*60000,ph=now<st?'هێشتا دەستی پێنەکردووە':now<en?'<b style="color:#c2185b">ئێستا بەردەوامە</b>':'کۆتایی هاتووە';
     h+='<div style="border-top:1px solid var(--line);padding-top:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>#'+x.id+' · '+esc(x.title)+'</b><small class="muted">'+ph+'</small></div>'+
-     '<div class="muted" style="font-size:13px" dir="ltr">'+bgd(x.starts_at)+' · '+x.dur_min+' min · '+(x.qids||[]).length+' Q · winners '+x.winners+(x.awarded?' · awarded':'')+'</div>'+
+     '<div class="muted" style="font-size:13px" dir="ltr">'+bgd(x.starts_at)+' · '+x.dur_min+' min · '+(x.qids||[]).length+' Q · winners '+x.winners+(x.awarded?' · awarded':'')+'</div>'+(x.scope?'<div class="muted" style="font-size:13px">بابەت: '+esc(x.scope)+'</div>':'')+
      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn alt" style="'+sm+'" data-act="natres" data-id="'+x.id+'">ئەنجامەکان</button>'+
      (now>=en&&!x.awarded?'<button class="btn" style="'+sm+'" data-act="nataward" data-id="'+x.id+'">پێدانی Pro بە '+x.winners+' کەسی یەکەم</button>':'')+
      '<button class="btn alt" style="'+sm+';color:#c00" data-act="natdel" data-id="'+x.id+'">سڕینەوە</button></div>';
@@ -792,10 +792,11 @@ function natPanel(){const N=S.nat||{};if(!N.list&&!N.loading){S.nat={loading:1};
    '<label class="muted" style="font-size:13px">ناونیشان</label><input type="text" id="ntitle" value="تاقیکردنەوەی نیشتمانی Klil · '+(['یەکەم','دووەم','سێیەم','چوارەم','پێنجەم','شەشەم'][L.length]||'نوێ')+'">'+
    '<label class="muted" style="font-size:13px">ڕۆژ و کات (بەغدا)</label><input type="datetime-local" id="nstart" style="width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit">'+
    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label class="muted" style="font-size:12px">خولەک</label><input type="number" id="ndur" value="60" min="10" max="240"></div><div><label class="muted" style="font-size:12px">پرسیار بۆ هەر دەرسێک</label><input type="number" id="nper" value="5" min="1" max="20"></div><div><label class="muted" style="font-size:12px">ژمارەی براوە</label><input type="number" id="nwin" value="2" min="0" max="10"></div></div>'+
+   '<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div><label class="muted" style="font-size:12px">چەند بەشی یەکەم (0 = هەمووی)</label><input type="number" id="nnch" value="0" min="0" max="11"></div><div><label class="muted" style="font-size:12px">دەقی بابەت بۆ قوتابیان</label><input type="text" id="nscope" placeholder="وەک: دوو بەشی یەکەمی هەموو دەرسەکان"></div></div>'+
    '<label class="muted" style="font-size:13px">خەڵات</label><input type="text" id="nprize" value="دوو کەسی یەکەم هەژماری Pro بە خۆڕایی دەبەنەوە">'+
    '<button class="btn" data-act="natnew">دروستکردن</button></div></details></div>';
   return h}
-async function natLoadA(){const r=await sb.from('nat_exams').select('id,title,starts_at,dur_min,qids,prize,winners,awarded,created_at').order('starts_at',{ascending:false});
+async function natLoadA(){const r=await sb.from('nat_exams').select('*').order('starts_at',{ascending:false});
   S.nat=Object.assign(S.nat||{},{loading:0,list:r.error?[]:r.data});if(r.error)toast(r.error.message);render()}
 async function natAct(act,id){const N=S.nat||{};
   if(act==='natload'){S.nat={};render();return}
@@ -805,7 +806,7 @@ async function natAct(act,id){const N=S.nat||{};
   if(act==='natdel'){if(!(S.natsure===id+'d'&&Date.now()-S.natsuret<5000)){S.natsure=id+'d';S.natsuret=Date.now();toast('هەموو ئەنجامەکانیشی دەسڕێتەوە. دووبارە لێی بدە');return}S.natsure=null;
     const r=await sb.from('nat_exams').delete().eq('id',id);if(r.error){toast(r.error.message);return}toast('سڕایەوە');natLoadA();return}
   if(act==='natnew'){const g=k=>document.getElementById(k),t=g('ntitle').value.trim(),st=g('nstart').value;if(!t||!st){toast('ناونیشان و کات بنووسە');return}
-    const r=await sb.rpc('nat_create',{p_title:t,p_starts:st+':00+03:00',p_dur:+g('ndur').value||60,p_per:+g('nper').value||5,p_prize:g('nprize').value.trim(),p_winners:+g('nwin').value||0});
+    const r=await sb.rpc('nat_create',{p_title:t,p_starts:st+':00+03:00',p_dur:+g('ndur').value||60,p_per:+g('nper').value||5,p_prize:g('nprize').value.trim(),p_winners:+g('nwin').value||0,p_nch:+g('nnch').value||0,p_scope:g('nscope').value.trim()});
     if(r.error){toast(r.error.message);return}toast('دروست کرا ✓ '+(r.data&&r.data.n)+' پرسیار');natLoadA()}}
 const PBST={new:'نوێ',seen:'خوێندرایەوە',video:'ڤیدیۆی لەسەر کرا'};
 function probPanel(){const P=S.pb||{};if(!P.data&&!P.loading){S.pb={loading:1};probLoadA()}
