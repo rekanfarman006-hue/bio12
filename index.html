@@ -1694,7 +1694,7 @@ function applyMe(M){ST.prof=M.prof;ST.prog=M.prog||{};ST.days=M.days||{};ST.best
 async function boot(){
   sb=SBC(SB_URL,SB_KEY,{storageKey:'bio12-auth'});
   const C=load(CK,null),S=load('bio12-auth',null);
-  if(C&&C.exams&&C.index){try{applyBase(C.exams,C.index);cachedBodies();ST.user=S&&S.user?S.user:null;const M=ST.user?load(meKey(),null):null;if(M)applyMe(M);ST.ready=true;render()}catch(e){console.error(e)}}
+  if(C&&C.exams&&C.index){try{applyBase(C.exams,C.index);cachedBodies();ST.user=S&&S.user?S.user:null;const M=ST.user?load(meKey(),null):null;if(M)applyMe(M);ST.ready=true;Promise.resolve().then(render)}catch(e){console.error(e)}}
   if(!C){const O=load('bio_cache_v2',null);if(O&&O.bodies)try{localStorage.setItem('bio_bodies_bio',JSON.stringify(O.bodies));localStorage.removeItem('bio_cache_v2')}catch(e){}}
   try{
     let [r,ex,ix]=await Promise.all([sb.auth.getSession(),sb.from('exams').select('id,year,round,ord,sub').order('ord'),sb.rpc('q_index')]);
