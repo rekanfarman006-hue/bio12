@@ -777,7 +777,7 @@ function bgd(iso){try{return new Date(iso).toLocaleString('en-GB',{timeZone:'Asi
 function natPanel(){const N=S.nat||{};if(!N.list&&!N.loading){S.nat={loading:1};natLoadA()}
   const L=N.list||[],now=Date.now(),sm='width:auto;padding:6px 12px;font-size:13px';
   let h='<div class="card stack" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">تاقیکردنەوەی نیشتمانی</h2><button class="btn alt" style="'+sm+'" data-act="natload">نوێکردنەوە</button></div>'+
-   '<span class="muted" style="font-size:13px">پرسیارەکان بە شێوەی هەڕەمەکی لە هەموو دەرسەکان هەڵدەبژێردرێن (بەشە شاراوەکان نا). کاتەکان بە کاتی بەغدا.</span>';
+   '<span class="muted" style="font-size:13px">پرسیارەکان بە شێوەی هەڕەمەکی لەو دەرسە و بەشانە هەڵدەبژێردرێن کە دیاریت کردوون (بەشە شاراوەکان نا). کاتەکان بە کاتی بەغدا.</span>';
   if(N.loading&&!N.list)h+='<div class="muted">…</div>';
   L.forEach(x=>{const st=Date.parse(x.starts_at),en=st+x.dur_min*60000,ph=now<st?'هێشتا دەستی پێنەکردووە':now<en?'<b style="color:#c2185b">ئێستا بەردەوامە</b>':'کۆتایی هاتووە';
     h+='<div style="border-top:1px solid var(--line);padding-top:10px"><div style="display:flex;justify-content:space-between;gap:8px"><b>#'+x.id+' · '+esc(x.title)+'</b><small class="muted">'+ph+'</small></div>'+
@@ -791,11 +791,44 @@ function natPanel(){const N=S.nat||{};if(!N.list&&!N.loading){S.nat={loading:1};
   h+='<details style="border-top:1px solid var(--line);padding-top:10px"'+(L.length?'':' open')+'><summary style="font-weight:800;cursor:pointer">دروستکردنی تاقیکردنەوەیەکی نوێ</summary><div class="stack" style="margin-top:10px">'+
    '<label class="muted" style="font-size:13px">ناونیشان</label><input type="text" id="ntitle" value="تاقیکردنەوەی نیشتمانی Klil · '+(['یەکەم','دووەم','سێیەم','چوارەم','پێنجەم','شەشەم'][L.length]||'نوێ')+'">'+
    '<label class="muted" style="font-size:13px">ڕۆژ و کات (بەغدا)</label><input type="datetime-local" id="nstart" style="width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit">'+
-   '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div><label class="muted" style="font-size:12px">خولەک</label><input type="number" id="ndur" value="60" min="10" max="240"></div><div><label class="muted" style="font-size:12px">پرسیار بۆ هەر دەرسێک</label><input type="number" id="nper" value="5" min="1" max="20"></div><div><label class="muted" style="font-size:12px">ژمارەی براوە</label><input type="number" id="nwin" value="2" min="0" max="10"></div></div>'+
-   '<div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div><label class="muted" style="font-size:12px">چەند بەشی یەکەم (0 = هەمووی)</label><input type="number" id="nnch" value="0" min="0" max="11"></div><div><label class="muted" style="font-size:12px">دەقی بابەت بۆ قوتابیان</label><input type="text" id="nscope" placeholder="وەک: دوو بەشی یەکەمی هەموو دەرسەکان"></div></div>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label class="muted" style="font-size:12px">خولەک</label><input type="number" id="ndur" value="60" min="10" max="240"></div><div><label class="muted" style="font-size:12px">ژمارەی براوە</label><input type="number" id="nwin" value="2" min="0" max="10"></div></div>'+
+   '<label class="muted" style="font-size:13px">دەرسەکان (یەک یان چەند دەرسێک)</label><div id="natsel">'+natSelHTML()+'</div>'+
+   '<label class="muted" style="font-size:13px">دەقی بابەت بۆ قوتابیان</label><input type="text" id="nscope" placeholder="وەک: بەندی یەکەمی زیندەزانی">'+
    '<label class="muted" style="font-size:13px">خەڵات</label><input type="text" id="nprize" value="دوو کەسی یەکەم هەژماری Pro بە خۆڕایی دەبەنەوە">'+
    '<button class="btn" data-act="natnew">دروستکردن</button></div></details></div>';
   return h}
+// subject / section / sub-topic picker for a new national exam
+function natF(){if(!S.natf)S.natf={subs:{},open:{}};return S.natf}
+async function natCat(){if(S.natcat||S.natcatL)return;S.natcatL=1;const r=await sb.rpc('nat_catalog');S.natcatL=0;if(r.error){toast(r.error.message);return}
+  const C={};(r.data||[]).forEach(x=>{const a=((C[x.sub]=C[x.sub]||{})[x.sec]=C[x.sub][x.sec]||{n:0,ts:[]});a.n+=x.n;a.ts.push([x.t,x.n])});S.natcat=C;natSelUpd()}
+function natSelUpd(){const el=document.getElementById('natsel');if(el)el.innerHTML=natSelHTML()}
+function natCnt(k,x){const C=(S.natcat||{})[k]||{};let n=0;const all=!x.secs.size&&!x.ts.size;Object.keys(C).forEach(sec=>{if(all||x.secs.has(sec))n+=C[sec].n;else C[sec].ts.forEach(([t,c])=>{if(x.ts.has(sec+'|'+t))n+=c})});return n}
+function natD(k,v){const o=k==='chem'?1:0;if(!o)return v;const a=String(v).split('.');a[0]=String(+a[0]-o);return a.join('.')}
+function natSelHTML(){natCat();const F=natF(),C=S.natcat,tb='display:inline-block;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin:3px;font:inherit;font-size:13px;cursor:pointer;background:var(--surface);color:var(--fg)',on=';background:#1E2747;color:#fff;border-color:#1E2747';
+  let h='<div>'+SUBS.map(k=>'<button type="button" style="'+tb+(F.subs[k]?on:'')+'" data-act="natsub" data-s="'+k+'">'+esc(SUBJ_META[k].n)+'</button>').join('')+'</div>';
+  if(!C)return h+'<div class="muted" style="font-size:13px">بەشەکان باردەکرێن…</div>';
+  Object.keys(F.subs).forEach(k=>{const x=F.subs[k],M=SUBJ_META[k],Ck=C[k]||{},all=!x.secs.size&&!x.ts.size;
+    h+='<div style="border:1px solid var(--line);border-radius:14px;padding:10px;margin-top:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b>'+esc(M.n)+'</b><label style="font-size:13px" class="muted">ژمارەی پرسیار <input type="number" min="1" max="100" value="'+x.n+'" data-natn="'+k+'" style="width:80px;display:inline-block"></label></div>'+
+     '<div class="muted" style="font-size:12px;margin:4px 0">'+(all?'هیچ بەشێک دیاری نەکراوە ⇐ هەموو دەرسەکە':'دیاریکراو')+' · <span class="num">'+natCnt(k,x)+'</span> پرسیار هەیە بۆ هەڵبژاردن</div>';
+    Object.keys(M.CH).forEach(c=>{const secs=Object.keys(M.SEC).filter(sec=>sec.split('.')[0]===String(c)&&Ck[sec]);if(!secs.length)return;
+      const chOn=secs.every(sec=>x.secs.has(sec));
+      h+='<div style="margin-top:6px"><button type="button" style="'+tb+';font-weight:800'+(chOn?on:'')+'" data-act="natchp" data-s="'+k+'" data-k="'+c+'">بەندی '+natD(k,c)+' · '+esc(M.CH[c])+'</button><div style="padding-inline-start:12px">';
+      secs.forEach(sec=>{const sOn=x.secs.has(sec),op=F.open[k+sec],ts=Ck[sec].ts,nt=ts.filter(([t])=>x.ts.has(sec+'|'+t)).length;
+        h+='<div><button type="button" style="'+tb+(sOn?on:'')+'" data-act="natsec" data-s="'+k+'" data-k="'+sec+'">'+natD(k,sec)+' '+esc(M.SEC[sec][0])+' <small class="num">('+Ck[sec].n+')</small></button>'+
+          (ts.length>1||(ts[0]&&ts[0][0])?'<button type="button" style="'+tb+';padding:6px 8px" data-act="natopn" data-s="'+k+'" data-k="'+sec+'">'+(op?'▲':'▼')+' سەرەبابەت'+(nt?' (<span class="num">'+nt+'</span>)':'')+'</button>':'');
+        if(op)h+='<div style="padding-inline-start:14px">'+ts.map(([t,n])=>{const key=sec+'|'+t,o=sOn||x.ts.has(key);return '<button type="button" style="'+tb+(o?on:'')+'" data-act="nattp" data-s="'+k+'" data-k="'+esc(key)+'">'+esc(t||'بێ سەرەبابەت')+' <small class="num">('+n+')</small></button>'}).join('')+'</div>';
+        h+='</div>'});
+      h+='</div></div>'});
+    h+='</div>'});
+  return h}
+function natPick(A,b){const F=natF(),k=b.dataset.s,key=b.dataset.k;
+  if(A==='natsub'){if(F.subs[k])delete F.subs[k];else F.subs[k]={n:10,secs:new Set(),ts:new Set()};natSelUpd();return}
+  const x=F.subs[k];if(!x)return;const C=(S.natcat||{})[k]||{};
+  if(A==='natopn')F.open[k+key]=!F.open[k+key];
+  else if(A==='natsec'){if(x.secs.has(key))x.secs.delete(key);else{x.secs.add(key);[...x.ts].forEach(z=>{if(z.split('|')[0]===key)x.ts.delete(z)})}}
+  else if(A==='natchp'){const secs=Object.keys(C).filter(sec=>sec.split('.')[0]===String(key));const allOn=secs.every(sec=>x.secs.has(sec));secs.forEach(sec=>{if(allOn)x.secs.delete(sec);else{x.secs.add(sec);[...x.ts].forEach(z=>{if(z.split('|')[0]===sec)x.ts.delete(z)})}})}
+  else if(A==='nattp'){const sec=key.split('|')[0];if(x.secs.has(sec)){x.secs.delete(sec);(C[sec]?C[sec].ts:[]).forEach(([t])=>{if(sec+'|'+t!==key)x.ts.add(sec+'|'+t)})}else if(x.ts.has(key))x.ts.delete(key);else x.ts.add(key)}
+  natSelUpd()}
 async function natLoadA(){const r=await sb.from('nat_exams').select('*').order('starts_at',{ascending:false});
   S.nat=Object.assign(S.nat||{},{loading:0,list:r.error?[]:r.data});if(r.error)toast(r.error.message);render()}
 async function natAct(act,id){const N=S.nat||{};
@@ -806,7 +839,8 @@ async function natAct(act,id){const N=S.nat||{};
   if(act==='natdel'){if(!(S.natsure===id+'d'&&Date.now()-S.natsuret<5000)){S.natsure=id+'d';S.natsuret=Date.now();toast('هەموو ئەنجامەکانیشی دەسڕێتەوە. دووبارە لێی بدە');return}S.natsure=null;
     const r=await sb.from('nat_exams').delete().eq('id',id);if(r.error){toast(r.error.message);return}toast('سڕایەوە');natLoadA();return}
   if(act==='natnew'){const g=k=>document.getElementById(k),t=g('ntitle').value.trim(),st=g('nstart').value;if(!t||!st){toast('ناونیشان و کات بنووسە');return}
-    const r=await sb.rpc('nat_create',{p_title:t,p_starts:st+':00+03:00',p_dur:+g('ndur').value||60,p_per:+g('nper').value||5,p_prize:g('nprize').value.trim(),p_winners:+g('nwin').value||0,p_nch:+g('nnch').value||0,p_scope:g('nscope').value.trim()});
+    const F=natF(),spec=Object.keys(F.subs).map(k=>{const x=F.subs[k];return {sub:k,n:+x.n||5,secs:[...x.secs],ts:[...x.ts]}});if(!spec.length){toast('لانیکەم یەک دەرس هەڵبژێرە');return}
+    const r=await sb.rpc('nat_create2',{p_title:t,p_starts:st+':00+03:00',p_dur:+g('ndur').value||60,p_prize:g('nprize').value.trim(),p_winners:+g('nwin').value||0,p_scope:g('nscope').value.trim(),p_spec:spec});
     if(r.error){toast(r.error.message);return}toast('دروست کرا ✓ '+(r.data&&r.data.n)+' پرسیار');natLoadA()}}
 const PBST={new:'نوێ',seen:'خوێندرایەوە',video:'ڤیدیۆی لەسەر کرا'};
 function probPanel(){const P=S.pb||{};if(!P.data&&!P.loading){S.pb={loading:1};probLoadA()}
@@ -1068,7 +1102,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(b.dataset.fl){S.fl=b.dataset.fl;render();return}
   if(b.dataset.act==='impcards'){importCards(CARDS);return}
   if(b.dataset.tab){S.tab=b.dataset.tab;render();if(S.tab==='im')loadCount();if(S.tab==='rg')loadSignups();return}
-  {const A=b.dataset.act||'';if(/^nat/.test(A)){natAct(A,+b.dataset.id);return}if(A==='pbload'){S.pb={};render();return}if(A==='pbf'){S.pbf=b.dataset.c;render();return}if(A==='pbs'){S.pbs=b.dataset.s;render();return}if(A==='pbset'){probSet(+b.dataset.id,b.dataset.s);return}}
+  {const A=b.dataset.act||'';if(/^nat(sub|sec|chp|tp|opn)$/.test(A)){natPick(A,b);return}if(/^nat/.test(A)){natAct(A,+b.dataset.id);return}if(A==='pbload'){S.pb={};render();return}if(A==='pbf'){S.pbf=b.dataset.c;render();return}if(A==='pbs'){S.pbs=b.dataset.s;render();return}if(A==='pbset'){probSet(+b.dataset.id,b.dataset.s);return}}
   if(b.dataset.sgg!=null){S.sgg=b.dataset.sgg;render();return}
   if(b.dataset.sgs!=null){S.sgs=b.dataset.sgs;render();return}
   const a=b.dataset.act;
@@ -1135,7 +1169,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(a==='paid'){if(!cfmAct(b,b.dataset.v==='1'?'ئەم هەژمارە چالاک بکەیت (Pro)؟':'ئەم هەژمارە ناچالاک بکەیت (Pro لادەبرێت)؟'))return;b.disabled=true;const r=await sb.rpc('admin_set_paid',{p_user:b.dataset.id,p_paid:b.dataset.v==='1'});if(r.error){toast(r.error.message);b.disabled=false;return}
     const s=S.list.find(x=>x.id===b.dataset.id);s.paid=b.dataset.v==='1';render();toast(s.paid?s.nick+' چالاک کرا':s.nick+' ناچالاک کرا');return}
 });
-app.addEventListener('input',e=>{if(e.target.id==='mtr'&&S.mt){S.mt.draft=e.target.value;return}if(e.target.id==='bulkt'&&S.bulk){S.bulk.text=e.target.value;S.bulk.arm=0;return}if(e.target.id==='sq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('sq');el.focus();el.setSelectionRange(pos,pos)}});
+app.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.natn){const x=natF().subs[e.target.dataset.natn];if(x)x.n=+e.target.value||1;return}if(e.target.id==='mtr'&&S.mt){S.mt.draft=e.target.value;return}if(e.target.id==='bulkt'&&S.bulk){S.bulk.text=e.target.value;S.bulk.arm=0;return}if(e.target.id==='sq'){S.q=e.target.value;const pos=e.target.selectionStart;render();const el=document.getElementById('sq');el.focus();el.setSelectionRange(pos,pos)}});
 app.addEventListener('change',e=>{if(e.target.id==='f'&&e.target.files[0])importFile(e.target.files[0])});
 (async()=>{
   sb=SBC(SB_URL,SB_KEY,{storageKey:'bio12-admin'});
