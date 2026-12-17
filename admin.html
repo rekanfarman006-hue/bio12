@@ -711,7 +711,7 @@ function detailHTML(D){if(!D.d)return '<div class="muted">دەهێنرێت…</d
   const mx=Math.max(1,...L);h+='<b>١٤ ڕۆژی ڕابردوو</b><div style="display:flex;align-items:flex-end;gap:3px;height:50px;direction:ltr">'+L.map(n=>'<i title="'+n+'" style="flex:1;background:'+(n?'var(--brand)':'var(--line)')+';height:'+Math.max(3,n/mx*48)+'px;border-radius:3px"></i>').join('')+'</div>';
   return h+'<button class="linkbtn" data-act="detx">داخستن</button></div>'}
 const MTPL=[['سڵاوکردن','سڵاو {n} 👋\nمن ڕێکانم، دروستکەری Klil. زۆر سوپاس کە Klilت تاقی کردەوە!\nچۆنت بینی؟ هەر پرسیار یان پێشنیارێکت هەبوو لێرە بۆم بنووسە 🌷'],
- ['داشکاندن','سڵاو {n} 🌟\nداشکاندنی تایبەت: Pro بە 25,000 دینار لە جیاتی 40,000، تەنها تا 9ی کانوونی یەکەم.\nهەموو ئەسیلە وزارییەکانی هەر 8 دەرس بە ڕوونکردنەوەی کوردی + فلاشکارد + تاقیکردنەوە + یاریدەدەری AI.\nئەگەر بتەوێت، لێرە پێم بڵێ و یارمەتیت دەدەم چالاکی بکەیت.'],
+ ['داشکاندن','سڵاو {n} 🌟\nداشکانە گەورەکەی Klil تەنها تا شەوی هەینی 18/12 ماوە: Pro بە 30,000 دینار لە جیاتی 40,000.\nهەموو ئەسیلە وەزارییەکانی هەر 8 دەرس بە ڕوونکردنەوەی کوردی، مامۆستای AI، فلاشکارد و تاقیکردنەوەکان.\nئەگەر بتەوێت، لێرە پێم بڵێ و یارمەتیت دەدەم چالاکی بکەیت.'],
  ['تاقیکردنەوە تەواو بوو','سڵاو {n} 😊\nبینیم ماوەی تاقیکردنەوەی بەخۆڕاییت تەواو بووە. ئەگەر سوودی لێ بینیوە و دەتەوێت بەردەوام بیت، Pro بکڕە و هەموو بەند و ساڵەکان دەکرێنەوە.\nهەر یارمەتییەک پێویست بوو لێرەم.']];
 function mtName(s){return String(s.full_name||s.nick||'').trim().split(/\s+/)[0]||''}
 function mtHTML(s){const M=S.mt.msgs;
@@ -720,7 +720,7 @@ function mtHTML(s){const M=S.mt.msgs;
    '<div style="display:flex;flex-wrap:wrap;gap:6px">'+MTPL.map((t,i)=>'<button class="linkbtn" data-act="mttpl" data-i="'+i+'" style="border:1px solid var(--line);border-radius:999px;padding:4px 12px">'+t[0]+'</button>').join('')+'</div>'+
    '<textarea id="mtr" rows="5" dir="auto" placeholder="نامەکەت بنووسە…">'+esc(S.mt.draft||'')+'</textarea>'+
    '<div style="display:flex;gap:8px"><button class="btn" data-act="mtsend" data-id="'+s.id+'"'+(S.mt.busy?' disabled':'')+'>'+(S.mt.busy?'دەنێردرێت…':'ناردن')+'</button><button class="btn alt" data-act="mtx">داخستن</button></div></div>'}
-const BULK_T='سڵاو {n} 👋\nداشکاندنە گەورەکەی Klil تەنها چەند ڕۆژێکی ماوە، تا 9ی کانوونی یەکەم! 🔥\nPro هەموو ئەسیلە وزارییەکانی هەر 8 دەرس دەکاتەوە، بە ڕوونکردنەوەی کوردی + فلاشکارد + تاقیکردنەوە + یاریدەدەری AI.\nئەگەر دەتەوێت پێش تەواوبوونی داشکاندنەکە چالاکی بکەیت، لێرە وەڵامم بدەرەوە 💛';
+const BULK_T='سڵاو {n} 👋\nتەنها 2 ڕۆژ ماوە! ⏳ داشکانە گەورەکەی Klil شەوی هەینی 18/12 کۆتایی دێت.\nPro بە 30,000 دینار لە جیاتی 40,000.\nبە یەک جار پارەدان هەموو شتێکت بۆ دەکرێتەوە: ئەسیلە وەزارییەکانی هەر 8 دەرس لە 2015 تا 2026 بە ڕوونکردنەوەی کوردی، مامۆستای AI، فلاشکارد، پلانی ڕۆژانە و تاقیکردنەوەکان، و هەموو تایبەتمەندییە نوێکانیش بێ پارەی زیادە.\nئەگەر دەتەوێت، هەر لێرە وەڵامم بدەرەوە و یارمەتیت دەدەم چالاکی بکەیت 💛';
 function bulkKey(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return 'klil-bulk-'+h}
 function bulkSent(t){try{return new Set(JSON.parse(localStorage.getItem(bulkKey(t))||'[]'))}catch(e){return new Set()}}
 function bulkHTML(F){const B=S.bulk||(S.bulk={text:BULK_T});const sent=bulkSent(B.text),todo=F.filter(x=>!sent.has(x.id));
