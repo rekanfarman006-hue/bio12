@@ -729,7 +729,7 @@ function bulkHTML(F){const B=S.bulk||(S.bulk={text:BULK_T});const sent=bulkSent(
    '<textarea id="bulkt" rows="6" dir="auto">'+esc(B.text)+'</textarea>'+
    (B.run?'<div><b>دەنێردرێت… '+B.done+' / '+B.total+'</b>'+(B.err?' · <span style="color:#c0392b">'+B.err+' هەڵە</span>':'')+'</div>':
     B.fin?'<div style="color:#2f9e66"><b>✓ نێردرا بۆ '+B.fin+' کەس</b>'+(B.err?' · '+B.err+' هەڵە':'')+'</div>':'')+
-   (B.run?'':'<button class="btn dark" data-act="bulkgo"'+(todo.length?'':' disabled')+'>'+(B.arm?'دڵنیایت؟ دووبارە دابگرە بۆ ناردن بۆ '+todo.length+' کەس':'📣 ناردن بۆ '+todo.length+' کەس')+'</button>')+'</div>'}
+   (B.run?'':'<button class="btn dark" data-act="bulkgo"'+(todo.length?'':' disabled')+'>'+(B.arm?'دڵنیایت؟ دووبارە دابگرە بۆ ناردن بۆ '+todo.length+' کەس':'📣 ناردن بۆ '+todo.length+' کەس')+'</button>')+(B.run?'':'<button class="btn alt" style="color:#c0392b" data-act="bulkdel">🗑 سڕینەوەی ئەم نامەیە لای هەمووان</button>')+'</div>'}
 async function bulkRun(){const B=S.bulk,t=B.text,sent=bulkSent(t),L=(S.list||[]).filter(s=>!s.is_admin&&(B.all||(!s.paid&&!s.course))&&!sent.has(s.id));
   B.run=1;B.arm=0;B.done=0;B.err=0;B.fin=0;B.total=L.length;render();
   for(const s of L){const r=await sb.rpc('admin_support_reply',{p_uid:s.id,p_body:t.replace(/\{n\}/g,mtName(s)).replace('سڵاو  ','سڵاو ')});
@@ -1131,6 +1131,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[dat
   if(a==='supo'){supOpenA(b.dataset.u);return}
   if(a==='msgto'){const id=b.dataset.id;S.mt={id,msgs:null,draft:''};render();const r=await sb.from('support_msgs').select('id,from_admin,body,img_path,created_at').eq('user_id',id).order('id',{ascending:true}).limit(300);if(S.mt&&S.mt.id===id){S.mt.msgs=r.data||[];render()}return}
   if(a==='mtx'){S.mt=null;render();return}
+  if(a==='bulkdel'){const B=S.bulk||(S.bulk={text:BULK_T});const e=document.getElementById('bulkt');const t=(e?e.value:B.text).trim();if(!cfmAct(b,'ئەم نامەیە لای هەموو قوتابیان دەسڕێتەوە.'))return;b.disabled=true;sb.rpc('admin_bulk_delete',{p_body:t}).then(r=>{b.disabled=false;if(r.error){toast(r.error.message);return}try{localStorage.removeItem(bulkKey(t))}catch(x){}B.text=t;B.fin=0;B.arm=0;toast('✓ لای '+r.data+' کەس سڕایەوە');render()});return}
   if(a==='bulkaud'){const B=S.bulk||(S.bulk={text:BULK_T});const e=document.getElementById('bulkt');if(e)B.text=e.value;B.all=b.dataset.v==='1';B.arm=0;B.fin=0;render();return}
   if(a==='bulkgo'){const B=S.bulk;if(!B||B.run)return;const e=document.getElementById('bulkt');B.text=(e?e.value:B.text).trim();if(!B.text){toast('نامەکە بەتاڵە');return}if(!B.arm){B.arm=1;B.fin=0;render();setTimeout(()=>{if(S.bulk&&S.bulk.arm){S.bulk.arm=0;render()}},6000);return}bulkRun();return}
   if(a==='mttpl'){const s=(S.list||[]).find(x=>S.mt&&x.id===S.mt.id)||{},n=mtName(s),t=MTPL[+b.dataset.i][1].replace('{n}',n);const e=document.getElementById('mtr');if(e){e.value=t;S.mt.draft=t;e.focus()}return}
