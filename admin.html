@@ -588,6 +588,15 @@ html[data-theme=dark] .sg .sgi{filter:saturate(.8) brightness(.85)}
 .sat.un b{color:var(--brand)}.satx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sat1,.sat2{display:flex;align-items:center;gap:6px}.sat1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.satm{margin-inline-start:auto;color:var(--muted);font-size:12px;white-space:nowrap}
 .sat2 small{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.saun{font-style:normal;background:var(--bad);color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 6px}
 #imgbox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}#imgbox img{max-width:96%;max-height:96%;object-fit:contain}#imgbox button{position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:26px}
+
+.seg5 button{padding:9px 2px;font-size:13.5px;white-space:nowrap}
+.finnet{margin-top:12px;text-align:center}.finnet>small{color:var(--muted);font-size:14px}.finnet>b{display:block;font-size:34px;line-height:1.35}.finnet i{font-style:normal;font-size:16px}
+.finio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.finio>span{font-weight:800;font-size:16px}.finio small{display:block;color:var(--muted);font-weight:400;font-size:12.5px}
+.fintd,.finr{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.fintd>div:first-child,.finr>div{flex:1;min-width:0}.fintd b,.finr b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fintd small,.finr small{color:var(--muted);font-size:12.5px}.fintd small{display:block;text-align:right}
+.finq{display:flex;gap:5px}.finq button{min-width:42px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);font:inherit;font-weight:800;font-size:13.5px;color:var(--fg)}
+.finr>span{font-weight:800}.finr>button{width:34px;height:34px;border:0;border-radius:10px;background:var(--surface2);color:var(--muted)}.finr>i{width:34px}
+.finc{display:flex;flex-wrap:wrap;gap:7px}.finc button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 13px;font:inherit;font-size:14px;color:var(--fg)}.finc button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.finb>div{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:4px}.finb>i{display:block;height:9px;border-radius:9px;background:var(--gold)}
 </style>
 
 <div id="app" dir="rtl" lang="ckb"></div>
@@ -1052,12 +1061,54 @@ function viewSignups(){const L=S.sg||[],g=S.sgg||'',st=S.sgs||'';
      (x.note?'<div class="note">'+esc(x.note)+'</div>':'')+
      '<div class="seg">'+Object.keys(RST).map(k=>'<button data-act="sgst" data-id="'+x.id+'" data-v="'+k+'" aria-pressed="'+(x.status===k)+'">'+RST[k][0]+'</button>').join('')+'</div></div>'}).join('')+(F.length?'':'<div class="card empty">هیچ تۆمارێک نییە.</div>')+'</div>';
   return h}
+// ---- income and expenses (table finance, only for the admin) ----
+const FCAT={out:['سپۆنسەر و ڕیکلام','پڕۆمۆتەر و هاوڕێ','Apple و Google','ئامراز و بەرنامە','خەڵات','هیتر'],in:['Pro','قوتابخانە','هیتر']};
+const FIN={per:'m0',kind:'out',cat:0};
+const nf=v=>'<span class="num ltr">'+Number(v||0).toLocaleString('en-US')+'</span>';
+function finDay(o){const d=new Date(Date.now()+3*36e5);d.setUTCMonth(d.getUTCMonth()+(o||0),o?1:d.getUTCDate());return d.toISOString().slice(0,10)}
+function finIn(day){const m=String(day||'').slice(0,7);return FIN.per==='all'||m===finDay(FIN.per==='m1'?-1:0).slice(0,7)}
+async function loadFin(){const r=await sb.rpc('admin_fin_list');if(r.error){S.fin=null;S.finErr=/function|schema|404/i.test(r.error.message||'')?'nofn':(r.error.message||'هەڵە');render();return}S.finErr='';S.fin=r.data;render()}
+function viewFin(){
+  if(S.finErr==='nofn')return '<div class="card stack" style="margin-top:12px"><b>یەک هەنگاو ماوە</b><p style="margin:0;line-height:1.8">فایلی <span class="ltr">klil-finance.sql</span> لە Supabase ← SQL Editor دابنێ و Run بکە، پاشان ئەم پەڕەیە نوێ بکەرەوە.</p><button class="btn" data-act="finload">دووبارە هەوڵ بدەرەوە</button></div>';
+  if(S.finErr)return '<div class="card" style="margin-top:12px">'+esc(S.finErr)+'</div>';
+  const F=S.fin;if(!F)return '<div class="card empty" style="margin-top:12px">چاوەڕێ بکە…</div>';
+  const I=F.items.filter(x=>finIn(x.day)),pay=F.owed.filter(x=>x.paid&&finIn(x.paid)),sum=a=>a.reduce((t,x)=>t+x.amount,0);
+  const inc=sum(I.filter(x=>x.kind==='in')),paidOut=sum(pay),out=sum(I.filter(x=>x.kind==='out'))+paidOut,net=inc-out,owe=sum(F.owed.filter(x=>!x.paid));
+  const by={};I.filter(x=>x.kind==='out').forEach(x=>by[x.cat]=(by[x.cat]||0)+x.amount);if(paidOut)by[FCAT.out[1]]=(by[FCAT.out[1]]||0)+paidOut;
+  const pro=I.filter(x=>x.kind==='in'&&x.uid&&x.amount>0).length,acc=Object.keys(F.accs).filter(finIn).reduce((t,k)=>t+F.accs[k],0),ad=by[FCAT.out[0]]||0;
+  const P=(k,t)=>'<button data-act="finper" data-v="'+k+'" aria-pressed="'+(FIN.per===k)+'">'+t+'</button>';
+  let h='<div class="seg" style="margin-top:12px">'+P('m0','ئەم مانگە')+P('m1','مانگی پێشوو')+P('all','هەموو')+'</div>'+
+   '<div class="card finnet"><small>قازانجی پاک</small><b style="color:'+(net<0?'var(--bad)':'var(--good)')+'">'+(net<0?'−':'')+nf(Math.abs(net))+' <i>دینار</i></b><div class="finio"><span><small>داهات</small>'+nf(inc)+'</span><span><small>خەرجی</small>'+nf(out)+'</span><span><small>قەرزی پڕۆمۆتەر</small>'+nf(owe)+'</span></div></div>'+
+   '<div class="grid3" style="margin-top:12px"><div class="stat"><div class="v num">'+acc+'</div><div class="k">هەژماری نوێ</div></div><div class="stat"><div class="v num">'+pro+'</div><div class="k">Pro ی فرۆشراو</div></div><div class="stat"><div class="v num">'+(ad&&pro?Math.round(ad/pro).toLocaleString('en-US'):'—')+'</div><div class="k">ڕیکلام بۆ هەر Pro</div></div></div>';
+  if(F.todo.length)h+='<div class="card stack" style="margin-top:12px;gap:4px"><b>Pro ـی بێ تۆمار ('+nf(F.todo.length)+')</b><p class="muted" style="margin:0 0 6px;font-size:13px">بۆ هەر قوتابییەک ئەو پارەیە دابگرە کە داویەتی. ئەگەر بەخۆڕایی بووە «0» دابگرە.</p>'+F.todo.slice(0,S.finAll?999:6).map(x=>'<div class="fintd"><div><b>'+esc(x.name||x.user)+'</b><small class="num">'+esc(x.user)+'</small></div><div class="finq">'+[40000,30000,25000,0].map(v=>'<button data-act="finpro" data-id="'+x.id+'" data-v="'+v+'" class="num">'+(v?v/1000+'k':'0')+'</button>').join('')+'</div></div>').join('')+(F.todo.length>6&&!S.finAll?'<button class="btn alt" data-act="finall">هەموویان پیشان بدە</button>':'')+'</div>';
+  h+='<div class="card stack" style="margin-top:12px"><div class="seg"><button data-act="finkind" data-v="out" aria-pressed="'+(FIN.kind==='out')+'">خەرجی</button><button data-act="finkind" data-v="in" aria-pressed="'+(FIN.kind==='in')+'">داهات</button></div>'+
+   '<div class="finc">'+FCAT[FIN.kind].map((c,i)=>'<button data-act="fincat" data-v="'+i+'" aria-pressed="'+(FIN.cat===i)+'">'+c+'</button>').join('')+'</div>'+
+   '<div class="field"><label for="fnamt">بڕ (دینار)</label><input id="fnamt" type="text" inputmode="numeric" dir="ltr" placeholder="50,000" value="'+esc(FIN.amt||'')+'"></div>'+
+   '<div class="field"><label for="fnday">ڕۆژ</label><input id="fnday" type="date" value="'+(FIN.day||finDay())+'"></div>'+
+   '<div class="field"><label for="fnnote">تێبینی</label><input id="fnnote" type="text" maxlength="200" placeholder="نموونە: سپۆنسەری ڤیدیۆی یەکەم" value="'+esc(FIN.note||'')+'"></div>'+
+   '<button class="btn" data-act="finadd">تۆمارکردن</button></div>';
+  const K=Object.keys(by).sort((a,b)=>by[b]-by[a]);if(K.length)h+='<div class="card stack" style="margin-top:12px;gap:10px"><b>خەرجییەکان</b>'+K.map(k=>'<div class="finb"><div><span>'+esc(k||'هیتر')+'</span>'+nf(by[k])+'</div><i style="width:'+Math.max(3,Math.round(by[k]*100/by[K[0]]))+'%"></i></div>').join('')+'</div>';
+  const rows=I.map(x=>({...x,n:x.who||x.note||x.cat})).concat(pay.map(x=>({kind:'out',amount:x.amount,day:x.paid,n:x.who,cat:FCAT.out[1]}))).sort((a,b)=>a.day<b.day?1:-1);
+  h+='<div class="card stack" style="margin-top:12px;gap:0"><b style="margin-bottom:6px">تۆمارەکان</b>'+(rows.length?rows.map(x=>'<div class="finr"><div><b>'+esc(x.n||'—')+'</b><small>'+esc(x.cat)+(x.who&&x.note?' · '+esc(x.note):'')+' · '+fmt(x.day)+'</small></div><span style="color:'+(x.kind==='in'?'var(--good)':'var(--bad)')+'">'+(x.kind==='in'?'+':'−')+nf(x.amount)+'</span>'+(x.id?'<button data-act="findel" data-id="'+x.id+'" aria-label="سڕینەوە">✕</button>':'<i></i>')+'</div>').join(''):'<p class="muted" style="margin:0">هێشتا هیچ تۆمارێک نییە.</p>')+'</div>';
+  return h}
+function finKeep(){const g=i=>{const e=document.getElementById(i);return e?e.value:''};FIN.amt=g('fnamt');FIN.day=g('fnday');FIN.note=g('fnnote')}
+async function finAct(b){const a=b.dataset.act||'';if(!/^fin/.test(a))return false;
+  if(a==='finload'){S.finErr='';render();loadFin();return true}
+  if(a==='finper'){finKeep();FIN.per=b.dataset.v;render();return true}
+  if(a==='finall'){finKeep();S.finAll=1;render();return true}
+  if(a==='finkind'){finKeep();FIN.kind=b.dataset.v;FIN.cat=0;render();return true}
+  if(a==='fincat'){finKeep();FIN.cat=+b.dataset.v;render();return true}
+  if(a==='findel'){if(!cfmAct(b,'ئەم تۆمارە بسڕیتەوە؟'))return true;finKeep();const r=await sb.rpc('admin_fin_del',{p_id:+b.dataset.id});if(r.error)toast(r.error.message);loadFin();return true}
+  if(a==='finpro'){b.disabled=true;finKeep();const v=+b.dataset.v,r=await sb.rpc('admin_fin_add',{p_kind:'in',p_cat:'Pro',p_amount:v,p_note:v?'':'بەخۆڕایی',p_day:null,p_user:b.dataset.id});if(r.error){toast(r.error.message);b.disabled=false}else loadFin();return true}
+  if(a==='finadd'){finKeep();const n=+String(FIN.amt||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g,'');if(!n){toast('بڕی پارەکە بنووسە');return true}b.disabled=true;
+    const r=await sb.rpc('admin_fin_add',{p_kind:FIN.kind,p_cat:FCAT[FIN.kind][FIN.cat],p_amount:n,p_note:FIN.note.trim(),p_day:FIN.day||null,p_user:null});if(r.error){toast(r.error.message);b.disabled=false;return true}FIN.amt='';FIN.note='';toast('تۆمار کرا ✓');loadFin();return true}
+  return true}
 async function loadSignups(){const [r,i]=await Promise.all([sb.rpc('admin_signups'),sb.rpc('course_info')]);if(r.error){toast(r.error.message);return}S.sg=r.data;S.open=i.data?i.data.open:true;render()}
 function render(){
   if(!S.me){app.innerHTML=viewLogin();return}
   if(!S.me.is_admin){app.innerHTML=header('')+'<div class="wrap"><div class="card stack" style="margin-top:16px"><b>ئەم هەژمارە بەڕێوەبەر نییە.</b><button class="btn alt" data-act="out">دەرچوون</button></div></div>';return}
-  app.innerHTML=header('بەخێربێیت '+S.me.nick,'<button class="acc" data-act="out">دەرچوون</button>')+'<div class="wrap"><div class="seg" style="margin-top:14px"><button data-tab="st" aria-pressed="'+(S.tab==='st')+'">قوتابییەکان</button><button data-tab="rg" aria-pressed="'+(S.tab==='rg')+'">تۆمارکراوەکان</button><button data-tab="im" aria-pressed="'+(S.tab==='im')+'">هێنانی پرسیار</button><button data-tab="nx" aria-pressed="'+(S.tab==='nx')+'">نیشتمانی</button></div>'+
-    (S.tab==='st'?viewStudents():S.tab==='rg'?viewSignups():S.tab==='nx'?natPanel()+probPanel():viewImport())+'</div>';
+  app.innerHTML=header('بەخێربێیت '+S.me.nick,'<button class="acc" data-act="out">دەرچوون</button>')+'<div class="wrap"><div class="seg seg5" style="margin-top:14px"><button data-tab="st" aria-pressed="'+(S.tab==='st')+'">قوتابییەکان</button><button data-tab="rg" aria-pressed="'+(S.tab==='rg')+'">تۆمارەکان</button><button data-tab="im" aria-pressed="'+(S.tab==='im')+'">پرسیار</button><button data-tab="nx" aria-pressed="'+(S.tab==='nx')+'">نیشتمانی</button><button data-tab="fn" aria-pressed="'+(S.tab==='fn')+'">دارایی</button></div>'+
+    (S.tab==='st'?viewStudents():S.tab==='rg'?viewSignups():S.tab==='nx'?natPanel()+probPanel():S.tab==='fn'?viewFin():viewImport())+'</div>';
 }
 async function loadMe(){const r=await sb.auth.getSession();const s=r.data&&r.data.session;if(!s){S.me=null;return}
   const p=await sb.from('profiles').select('*').eq('id',s.user.id).maybeSingle();S.me=p.data||{is_admin:false}}
@@ -1107,7 +1158,8 @@ async function importFile(file){
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-act],[data-tab],[data-sgg],[data-sgs],[data-fl]');if(!b)return;
   if(b.dataset.fl){S.fl=b.dataset.fl;render();return}
   if(b.dataset.act==='impcards'){importCards(CARDS);return}
-  if(b.dataset.tab){S.tab=b.dataset.tab;render();if(S.tab==='im')loadCount();if(S.tab==='rg')loadSignups();return}
+  if(b.dataset.tab){S.tab=b.dataset.tab;render();if(S.tab==='im')loadCount();if(S.tab==='rg')loadSignups();if(S.tab==='fn')loadFin();return}
+  if(await finAct(b))return;
   {const A=b.dataset.act||'';if(/^nat(sub|sec|chp|tp|opn)$/.test(A)){natPick(A,b);return}if(/^nat/.test(A)){natAct(A,+b.dataset.id);return}if(A==='pbload'){S.pb={};render();return}if(A==='pbf'){S.pbf=b.dataset.c;render();return}if(A==='pbs'){S.pbs=b.dataset.s;render();return}if(A==='pbset'){probSet(+b.dataset.id,b.dataset.s);return}}
   if(b.dataset.sgg!=null){S.sgg=b.dataset.sgg;render();return}
   if(b.dataset.sgs!=null){S.sgs=b.dataset.sgs;render();return}
