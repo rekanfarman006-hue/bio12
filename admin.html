@@ -933,7 +933,7 @@ function refPanel(){const F=S.refs||{};if(!F.list&&!F.loading){S.refs={loading:1
   return h+'</div>'}
 async function refLoad(){const r=await sb.rpc('admin_refs');const e=S.refs&&S.refs.edit;S.refs={loading:0,list:r.error?[]:r.data,err:r.error?(/admin_refs/.test(r.error.message)?'update-30.sql Run بکە':r.error.message):'',edit:e};render()}
 // ---------- video course: price, state, file check, buyers ----------
-async function vcLoad(){const [r,v]=await Promise.all([sb.rpc('admin_vcourse_list',{p_course:'bio'}),sb.from('videos').select('id,n,title,dur').eq('course','bio').order('n')]);
+async function vcLoad(){const [r,v]=await Promise.all([sb.rpc('admin_vcourse_list',{p_course:'bio'}),sb.from('videos').select('id,n,title,dur,bytes,ver').eq('course','bio').order('n')]);
   S.vc=Object.assign(S.vc||{},{loading:0,err:r.error?r.error.message:'',d:r.error?null:r.data,V:v.error?[]:v.data});if(!S.list)loadList();render()}
 function vcFind(){const q=String((S.vc&&S.vc.q)||'').trim().toLowerCase();if(!q)return [];const L=(S.list||[]).filter(s=>[s.username,s.nick,s.full_name].some(x=>String(x||'').toLowerCase().includes(q)));
   return L.sort((a,b)=>(String(b.username||'').toLowerCase()===q)-(String(a.username||'').toLowerCase()===q)).slice(0,8)}
@@ -949,28 +949,39 @@ function viewVc(){const X=S.vc||(S.vc={});if(!X.d&&!X.loading&&!X.err){X.loading
   h+='<div class="card stack" style="margin-top:12px"><h2 style="margin:0">🎬 '+esc(C.title)+'</h2><p class="muted" style="margin:0;font-size:13px">ئەم کۆرسە لە Pro جیایە. تەنها ئەوانەی لێرە بۆیان دەکەیتەوە دەیبینن.</p>'+
    '<b>دۆخ</b><div class="seg">'+O.map(o=>'<button data-act="vcst" data-v="'+o[0]+'" aria-pressed="'+(st===o[0])+'">'+o[1]+'</button>').join('')+'</div>'+
    '<div style="display:flex;gap:8px"><div class="field" style="flex:1"><label for="vcp">نرخ (دینار)</label><input type="text" id="vcp" inputmode="numeric" dir="ltr" value="'+esc(X.p!=null?X.p:C.price||'')+'"></div><div class="field" style="flex:1"><label for="vco">نرخی پێشوو (ئارەزوومەندانە)</label><input type="text" id="vco" inputmode="numeric" dir="ltr" value="'+esc(X.o!=null?X.o:C.old_price||'')+'"></div></div>'+
+   '<div class="field"><label for="vcb">لینکی ڤیدیۆکان</label><input type="text" id="vcb" dir="ltr" autocapitalize="off" autocomplete="off" placeholder="klil-videos.pages.dev" value="'+esc(X.b!=null?X.b:C.base||'')+'"></div>'+
    '<button class="btn" data-act="vcsave">پاشەکەوتکردن</button></div>';
-  h+='<div class="card stack" style="margin-top:12px"><b>پشکنینی فایلەکان</b><p class="muted" style="margin:0;font-size:13px">دوای ئەوەی ڤیدیۆکانت لە Cloudflare دانا، ئەم دوگمەیە دابگرە. هەر وانەیەک دەکاتەوە و ماوەکەی دەپشکنێت.</p><button class="btn dark" data-act="vctest"'+(T&&T.run?' disabled':'')+'>'+(T&&T.run?'دەپشکنرێت… '+T.done+' / '+T.all:'پشکنینی هەموو ڤیدیۆکان')+'</button>'+
-   (T&&!T.run?(T.bad.length?'<div class="err">'+T.bad.length+' کێشە:<br>'+T.bad.map(b=>'وانەی '+b.n+' (<span class="ltr">'+esc(b.id)+'.mp4</span>): '+esc(b.m)).join('<br>')+'</div>':'<b style="color:var(--good)">✓ هەر '+T.all+' ڤیدیۆکە کار دەکەن</b>'):'')+'</div>';
+  h+='<div class="card stack" style="margin-top:12px"><b>پشکنینی فایلەکان</b><p class="muted" style="margin:0;font-size:13px">دوای ئەوەی ڤیدیۆکانت دانا و لینکەکەیت لە سەرەوە پاشەکەوت کرد، ئەم دوگمەیە دابگرە. دەپشکنێت کە هەر فایلێک لە شوێنی خۆیدایە و تەواوە.</p><button class="btn dark" data-act="vctest"'+(T&&T.run?' disabled':'')+'>'+(T&&T.run?'دەپشکنرێت… '+T.done+' / '+T.all:'پشکنینی هەموو ڤیدیۆکان')+'</button>'+
+   (T&&!T.run?(T.bad.length?'<div class="err">'+T.bad.length+' کێشە:<br>'+T.bad.map(b=>'وانەی '+b.n+' (<span class="ltr">'+esc(b.id)+'.bin</span>): '+esc(b.m)).join('<br>')+'</div>':'<b style="color:var(--good)">✓ هەر '+T.all+' ڤیدیۆکە کار دەکەن</b>'):'')+'</div>';
   h+='<div class="card stack" style="margin-top:12px"><b>کردنەوەی کۆرس بۆ قوتابی</b><input type="text" id="vcq" dir="auto" placeholder="ناو یان ناوی بەکارهێنەر" value="'+esc(X.q||'')+'"><div style="display:flex;gap:8px"><div class="field" style="flex:1"><label for="vca">پارەی وەرگیراو (دینار)</label><input type="text" id="vca" inputmode="numeric" dir="ltr" value="'+esc(X.a!=null?X.a:C.price||0)+'"></div><div class="field" style="flex:1"><label for="vcd">ماوە (ڕۆژ)</label><input type="text" id="vcd" inputmode="numeric" dir="ltr" value="'+esc(X.dd!=null?X.dd:365)+'"></div></div><div id="vchits">'+vcHits()+'</div></div>';
   h+='<div class="card stack" style="margin-top:12px"><b>کڕیارەکان (<span class="num">'+B.length+'</span>)</b>'+(B.length?B.map(b=>'<div style="display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:7px 0"><div style="flex:1;font-size:14px">'+vcStu(b)+'<div class="muted" style="font-size:12.5px"><span class="num">'+(+b.amount||0).toLocaleString('en-US')+'</span> دینار · '+fmt(b.at)+' تا '+fmt(b.until)+'</div></div><button class="linkbtn" style="color:var(--bad)" data-act="vctake" data-id="'+b.id+'">لابردن</button></div>').join(''):'<div class="muted">هێشتا کەس نییە</div>')+'</div>';
   return h}
-function vcProbe(url,dur){return new Promise(z=>{const x=document.createElement('video');let done=0;const end=m=>{if(done)return;done=1;clearTimeout(t);x.removeAttribute('src');try{x.load()}catch(e){}z(m)};const t=setTimeout(()=>end('کاتەکەی تەواو بوو، ئینتەرنێتەکەت بپشکنە'),25000);
-  x.preload='metadata';x.muted=true;x.onloadedmetadata=()=>end(Math.abs(x.duration-dur)>2?'فایلێکی ترە (ماوەکەی '+Math.round(x.duration)+' چرکەیە، دەبێت '+dur+' بێت)':'');x.onerror=()=>end('فایلەکە لە Cloudflare نەدۆزرایەوە');x.src=url})}
-async function vcTest(){const X=S.vc,L=X.V||[];X.T={run:1,done:0,all:L.length,bad:[]};render();
-  for(const v of L){let m='';const r=await sb.functions.invoke('vid',{body:{id:v.id}}),d=r&&r.data;
-    if(d&&d.url)m=await vcProbe(d.url,v.dur);else{const e=d&&d.error;m=e==='setup'?'کلیلەکانی Cloudflare لە Supabase دانەنراون':e==='login'?'دەرچوون بکە و دووبارە بچۆ ژوورەوە':'سێرڤەر وەڵامی نەدایەوە';if(e==='setup'||e==='login'){X.T={run:0,all:L.length,bad:[{n:v.n,id:v.id,m}]};render();return}}
+async function vcDec(b,k){const raw=new Uint8Array(k.match(/../g).map(x=>parseInt(x,16))),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},key,new Uint8Array(b,12))}
+// every file: is it there, is the size right; the smallest one is also downloaded and opened for real
+async function vcTest(){const X=S.vc,L=X.V||[],small=L.slice().sort((a,b)=>(a.bytes||9e9)-(b.bytes||9e9))[0];X.T={run:1,done:0,all:L.length,bad:[]};render();
+  const stop=(v,m)=>{X.T={run:0,all:L.length,bad:[{n:v.n,id:v.id,m}]};render()};
+  for(const v of L){let m='';const r=await sb.rpc('vid_key',{p_id:v.id}),d=r&&r.data;
+    if(!d||d.s!=='ok'){stop(v,r&&r.error?r.error.message:'دەرچوون بکە و دووبارە بچۆ ژوورەوە');return}
+    if(!d.base){stop(v,'سەرەتا لینکی ڤیدیۆکان لە سەرەوە بنووسە و پاشەکەوتی بکە');return}
+    const u=d.base+v.id+'.bin?v='+(d.ver||1),ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),v===small?90000:20000);
+    try{const q=await fetch(u,{method:v===small?'GET':'HEAD',signal:ctl.signal,cache:'no-store',credentials:'omit'});
+      if(q.status===404)m='فایلەکە لەو لینکەدا نییە';else if(!q.ok)m='هەڵەی '+q.status;
+      else if(v===small){const b=await q.arrayBuffer();if(b.byteLength!==d.bytes)m='فایلەکە تەواو نییە';else try{await vcDec(b,d.k)}catch(e){m='فایلێکی ترە'}}
+      else{const n=+(q.headers.get('content-length')||0);if(n&&d.bytes&&n!==d.bytes)m='فایلەکە تەواو نییە یان فایلێکی ترە'}}
+    catch(e){m=e.name==='AbortError'?'کاتەکەی تەواو بوو':'نەکرایەوە. لینکەکە یان ئینتەرنێتەکەت بپشکنە'}
+    clearTimeout(tm);if(m&&!X.T.done&&/نەکرایەوە/.test(m)){stop(v,m);return}
     if(m)X.T.bad.push({n:v.n,id:v.id,m});X.T.done++;if(S.tab==='vc'){const b=document.querySelector('[data-act=vctest]');if(b)b.textContent='دەپشکنرێت… '+X.T.done+' / '+X.T.all}}
   X.T.run=0;render()}
+function vcBase(){let u=String((document.getElementById('vcb')||{}).value||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;u=u.replace(/^http:/i,'https:').replace(/[?#].*$/,'').replace(/\/index\.html$/i,'/');return u.replace(/\/+$/,'')+'/'}
 function vcNum(id){return +String((document.getElementById(id)||{}).value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'')||0}
-function vcKeep(){const X=S.vc,g=i=>(document.getElementById(i)||{}).value;if(document.getElementById('vcp')){X.p=g('vcp');X.o=g('vco');X.a=g('vca');X.dd=g('vcd');X.q=g('vcq')}}
+function vcKeep(){const X=S.vc,g=i=>(document.getElementById(i)||{}).value;if(document.getElementById('vcp')){X.p=g('vcp');X.o=g('vco');X.a=g('vca');X.dd=g('vcd');X.q=g('vcq');X.b=g('vcb')}}
 async function vcAct(a,b){const X=S.vc;
   if(a==='vcre'){S.vc=null;render();return}
   if(a==='vcst'){vcKeep();X.st=b.dataset.v;render();return}
   if(a==='vctest'){vcKeep();vcTest();return}
-  if(a==='vcsave'){const p=vcNum('vcp'),o=vcNum('vco'),st=X.st||X.d.course.state;if(st==='open'&&!p){toast('سەرەتا نرخ بنووسە');return}
+  if(a==='vcsave'){const p=vcNum('vcp'),o=vcNum('vco'),st=X.st||X.d.course.state;if(st==='open'&&!p){toast('سەرەتا نرخ بنووسە');return}if(st==='open'&&!vcBase()){toast('سەرەتا لینکی ڤیدیۆکان بنووسە');return}
     if(st==='open'&&X.d.course.state!=='open'&&!cfmAct(b,'هەموو قوتابییەکان دەیبینن و دەتوانن بیکڕن.'))return;
-    const r=await sb.rpc('admin_vcourse_save',{p_course:'bio',p_state:st,p_price:p,p_old:o});if(r.error){toast(r.error.message);return}toast('پاشەکەوت کرا');S.vc={q:X.q,T:X.T};render();return}
+    const r=await sb.rpc('admin_vcourse_save',{p_course:'bio',p_state:st,p_price:p,p_old:o,p_base:vcBase()});if(r.error){toast(r.error.message);return}toast('پاشەکەوت کرا');S.vc={q:X.q,T:X.T};render();return}
   if(a==='vcgive'){const am=vcNum('vca'),dd=vcNum('vcd')||365;if(!cfmAct(b,am.toLocaleString('en-US')+' دینار؟'))return;vcKeep();
     const r=await sb.rpc('admin_vcourse_give',{p_user:b.dataset.id,p_course:'bio',p_amount:am,p_days:dd});if(r.error){toast(r.error.message);return}toast(r.data==='already'?'پێشتر بۆی کراوەتەوە':'کۆرسەکەی بۆ کرایەوە');S.fin=null;S.vc={T:X.T};render();return}
   if(a==='vctake'){if(!cfmAct(b,'کۆرسەکەی لێ وەردەگیرێتەوە.'))return;const r=await sb.rpc('admin_vcourse_take',{p_user:b.dataset.id,p_course:'bio'});if(r.error){toast(r.error.message);return}toast('لابرا');S.vc={T:X.T};render();return}
