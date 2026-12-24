@@ -19,6 +19,8 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;c
   // other pages (privacy.html, test pages…) load normally; only the app itself gets the saved copy
   if(r.mode==='navigate'&&/\.html$/.test(u.pathname)&&!u.pathname.endsWith('/index.html'))return;
   if(r.mode==='navigate'||u.pathname.endsWith('/index.html')){e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||caches.match('index.html')).then(hit=>{const n=fetch(r,{cache:'no-cache'}).then(x=>put(r,x));if(hit){e.waitUntil(n.catch(()=>{}));return hit}return n.catch(()=>new Response('',{status:504}))}));return}
+  // lesson videos: the app keeps its own copy (klil-vid), so they are not saved a second time here
+  if(u.pathname.endsWith('.bin'))return;
   if(u.hostname.endsWith('supabase.co')){if(u.pathname.startsWith('/rest/v1/'))e.respondWith(netFirst(r,3500));return}
   if(u.origin===location.origin){if(/yt\.json$/.test(u.pathname)){e.respondWith(netFirst(r,4000));return}e.respondWith(swr(r));return}
   if(/cdn\.jsdelivr\.net|unpkg\.com|fonts\.(googleapis|gstatic)\.com/.test(u.hostname))e.respondWith(swr(r));
