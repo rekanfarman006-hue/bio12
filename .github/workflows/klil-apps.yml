@@ -10,7 +10,7 @@ on:
         default: both
   push:
     branches: [main]
-    paths: ['klil-native.zip']
+    paths: ['klil-native.zip', '.github/workflows/klil-native.zip', '.github/workflows/klil-apps.yml']
 
 permissions:
   contents: write
@@ -34,7 +34,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Unpack
-        run: mkdir -p /tmp/klil /tmp/out && unzip -q klil-native.zip -d /tmp/klil
+        run: |
+          Z=""; B=-1; for f in klil-native.zip .github/workflows/klil-native.zip; do [ -f "$f" ] || continue; N=$(unzip -p "$f" VERSION 2>/dev/null | tr -dc 0-9); N=${N:-0}; if [ "$N" -gt "$B" ]; then Z=$f; B=$N; fi; done
+          [ -n "$Z" ] || { echo "::error::klil-native.zip is not in the repository"; exit 1; }
+          echo "package: $Z (number $B)"; mkdir -p /tmp/klil /tmp/out && unzip -q "$Z" -d /tmp/klil
       - name: Build
         env:
           KLIL_KEYSTORE: ${{ secrets.KLIL_KEYSTORE }}
@@ -102,7 +105,10 @@ jobs:
           if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
           sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
       - name: Unpack
-        run: mkdir -p /tmp/klil /tmp/out && unzip -q klil-native.zip -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+        run: |
+          Z=""; B=-1; for f in klil-native.zip .github/workflows/klil-native.zip; do [ -f "$f" ] || continue; N=$(unzip -p "$f" VERSION 2>/dev/null | tr -dc 0-9); N=${N:-0}; if [ "$N" -gt "$B" ]; then Z=$f; B=$N; fi; done
+          [ -n "$Z" ] || { echo "::error::klil-native.zip is not in the repository"; exit 1; }
+          echo "package: $Z (number $B)"; mkdir -p /tmp/klil /tmp/out && unzip -q "$Z" -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
       - name: Build and check in a simulator
         run: bash /tmp/klil/ci/ios.sh "$GITHUB_WORKSPACE" /tmp/out
       - name: Send to App Store Connect (TestFlight)
