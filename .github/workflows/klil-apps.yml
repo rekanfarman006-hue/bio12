@@ -15,9 +15,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: klil-apps
-  cancel-in-progress: true
 
 env:
   KLIL_NAME: 2.0.0
@@ -28,10 +25,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '21' }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with: { node-version: '22' }
       - name: Unpack
         run: |
@@ -49,10 +46,10 @@ jobs:
           export KLIL_CODE=$((1000 + GITHUB_RUN_NUMBER))
           bash /tmp/klil/ci/android.sh "$GITHUB_WORKSPACE" /tmp/out
       - name: File for Google Play
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with: { name: Klil-Google-Play, path: '/tmp/klil/*.aab', if-no-files-found: ignore }
       - name: Test app for a phone
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with: { name: Klil-test-apk, path: /tmp/klil/klil-debug.apk, if-no-files-found: ignore }
       - name: Emulator needs KVM
         run: |
@@ -87,17 +84,218 @@ jobs:
         env: { TOKEN: '${{ github.token }}' }
         run: bash /tmp/klil/ci/results.sh /tmp/out ci-android
 
-  ios:
-    if: github.event_name == 'push' || inputs.what != 'android'
-    runs-on: macos-26
-    timeout-minutes: 75
+  # GitHub often has no Mac free: each kind of Mac is asked in turn (about 15 minutes each) and the first that starts does the work
+  ios1:
+    name: iPhone, try 1 (macos-26-intel)
+    if: ${{ (github.event_name == 'push' || inputs.what != 'android') }}
+    outputs:
+      started: ${{ steps.go.outputs.started }}
+    runs-on: macos-26-intel
+    timeout-minutes: 100
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Use Xcode 26 (required by Apple)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Unpack
+        run: |
+          Z=""; B=-1; for f in klil-native.zip .github/workflows/klil-native.zip; do [ -f "$f" ] || continue; N=$(unzip -p "$f" VERSION 2>/dev/null | tr -dc 0-9); N=${N:-0}; if [ "$N" -gt "$B" ]; then Z=$f; B=$N; fi; done
+          [ -n "$Z" ] || { echo "::error::klil-native.zip is not in the repository"; exit 1; }
+          echo "package: $Z (number $B)"; mkdir -p /tmp/klil /tmp/out && unzip -q "$Z" -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+      - name: Build and check in a simulator
+        run: bash /tmp/klil/ci/ios.sh "$GITHUB_WORKSPACE" /tmp/out
+      - name: Send to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: bash /tmp/klil/ci/ios-upload.sh /tmp/out
+      - name: Keep the report
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: bash /tmp/klil/ci/results.sh /tmp/out ci-ios
+
+  ios2:
+    name: iPhone, try 2 (macos-15)
+    needs: [ios1]
+    if: ${{ always() && (github.event_name == 'push' || inputs.what != 'android') && needs.ios1.outputs.started != 'yes' }}
+    outputs:
+      started: ${{ steps.go.outputs.started }}
+    runs-on: macos-15
+    timeout-minutes: 100
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Use Xcode 26 (required by Apple)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Unpack
+        run: |
+          Z=""; B=-1; for f in klil-native.zip .github/workflows/klil-native.zip; do [ -f "$f" ] || continue; N=$(unzip -p "$f" VERSION 2>/dev/null | tr -dc 0-9); N=${N:-0}; if [ "$N" -gt "$B" ]; then Z=$f; B=$N; fi; done
+          [ -n "$Z" ] || { echo "::error::klil-native.zip is not in the repository"; exit 1; }
+          echo "package: $Z (number $B)"; mkdir -p /tmp/klil /tmp/out && unzip -q "$Z" -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+      - name: Build and check in a simulator
+        run: bash /tmp/klil/ci/ios.sh "$GITHUB_WORKSPACE" /tmp/out
+      - name: Send to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: bash /tmp/klil/ci/ios-upload.sh /tmp/out
+      - name: Keep the report
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: bash /tmp/klil/ci/results.sh /tmp/out ci-ios
+
+  ios3:
+    name: iPhone, try 3 (macos-26)
+    needs: [ios1, ios2]
+    if: ${{ always() && (github.event_name == 'push' || inputs.what != 'android') && needs.ios1.outputs.started != 'yes' && needs.ios2.outputs.started != 'yes' }}
+    outputs:
+      started: ${{ steps.go.outputs.started }}
+    runs-on: macos-26
+    timeout-minutes: 100
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Use Xcode 26 (required by Apple)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Unpack
+        run: |
+          Z=""; B=-1; for f in klil-native.zip .github/workflows/klil-native.zip; do [ -f "$f" ] || continue; N=$(unzip -p "$f" VERSION 2>/dev/null | tr -dc 0-9); N=${N:-0}; if [ "$N" -gt "$B" ]; then Z=$f; B=$N; fi; done
+          [ -n "$Z" ] || { echo "::error::klil-native.zip is not in the repository"; exit 1; }
+          echo "package: $Z (number $B)"; mkdir -p /tmp/klil /tmp/out && unzip -q "$Z" -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+      - name: Build and check in a simulator
+        run: bash /tmp/klil/ci/ios.sh "$GITHUB_WORKSPACE" /tmp/out
+      - name: Send to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: bash /tmp/klil/ci/ios-upload.sh /tmp/out
+      - name: Keep the report
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: bash /tmp/klil/ci/results.sh /tmp/out ci-ios
+
+  ios4:
+    name: iPhone, try 4 (macos-15-intel)
+    needs: [ios1, ios2, ios3]
+    if: ${{ always() && (github.event_name == 'push' || inputs.what != 'android') && needs.ios1.outputs.started != 'yes' && needs.ios2.outputs.started != 'yes' && needs.ios3.outputs.started != 'yes' }}
+    outputs:
+      started: ${{ steps.go.outputs.started }}
+    runs-on: macos-15-intel
+    timeout-minutes: 100
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Use Xcode 26 (required by Apple)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Unpack
+        run: |
+          Z=""; B=-1; for f in klil-native.zip .github/workflows/klil-native.zip; do [ -f "$f" ] || continue; N=$(unzip -p "$f" VERSION 2>/dev/null | tr -dc 0-9); N=${N:-0}; if [ "$N" -gt "$B" ]; then Z=$f; B=$N; fi; done
+          [ -n "$Z" ] || { echo "::error::klil-native.zip is not in the repository"; exit 1; }
+          echo "package: $Z (number $B)"; mkdir -p /tmp/klil /tmp/out && unzip -q "$Z" -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+      - name: Build and check in a simulator
+        run: bash /tmp/klil/ci/ios.sh "$GITHUB_WORKSPACE" /tmp/out
+      - name: Send to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: bash /tmp/klil/ci/ios-upload.sh /tmp/out
+      - name: Keep the report
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: bash /tmp/klil/ci/results.sh /tmp/out ci-ios
+
+  ios5:
+    name: iPhone, try 5 (macos-26-intel)
+    needs: [ios1, ios2, ios3, ios4]
+    if: ${{ always() && (github.event_name == 'push' || inputs.what != 'android') && needs.ios1.outputs.started != 'yes' && needs.ios2.outputs.started != 'yes' && needs.ios3.outputs.started != 'yes' && needs.ios4.outputs.started != 'yes' }}
+    outputs:
+      started: ${{ steps.go.outputs.started }}
+    runs-on: macos-26-intel
+    timeout-minutes: 100
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '22' }
+      - name: Use Xcode 26 (required by Apple)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Unpack
+        run: |
+          Z=""; B=-1; for f in klil-native.zip .github/workflows/klil-native.zip; do [ -f "$f" ] || continue; N=$(unzip -p "$f" VERSION 2>/dev/null | tr -dc 0-9); N=${N:-0}; if [ "$N" -gt "$B" ]; then Z=$f; B=$N; fi; done
+          [ -n "$Z" ] || { echo "::error::klil-native.zip is not in the repository"; exit 1; }
+          echo "package: $Z (number $B)"; mkdir -p /tmp/klil /tmp/out && unzip -q "$Z" -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+      - name: Build and check in a simulator
+        run: bash /tmp/klil/ci/ios.sh "$GITHUB_WORKSPACE" /tmp/out
+      - name: Send to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: bash /tmp/klil/ci/ios-upload.sh /tmp/out
+      - name: Keep the report
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: bash /tmp/klil/ci/results.sh /tmp/out ci-ios
+
+  ios6:
+    name: iPhone, try 6 (macos-26)
+    needs: [ios1, ios2, ios3, ios4, ios5]
+    if: ${{ always() && (github.event_name == 'push' || inputs.what != 'android') && needs.ios1.outputs.started != 'yes' && needs.ios2.outputs.started != 'yes' && needs.ios3.outputs.started != 'yes' && needs.ios4.outputs.started != 'yes' && needs.ios5.outputs.started != 'yes' }}
+    outputs:
+      started: ${{ steps.go.outputs.started }}
+    runs-on: macos-26
+    timeout-minutes: 100
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - id: go
+        run: echo "started=yes" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: '22' }
       - name: Use Xcode 26 (required by Apple)
         run: |
