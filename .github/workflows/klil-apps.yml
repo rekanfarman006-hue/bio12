@@ -1,0 +1,115 @@
+name: Klil apps (Android + iPhone)
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: Which app
+        type: choice
+        options: [both, android, ios]
+        default: both
+  push:
+    branches: [main]
+    paths: ['klil-native.zip']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: klil-apps
+  cancel-in-progress: true
+
+env:
+  KLIL_NAME: 2.0.0
+
+jobs:
+  android:
+    if: github.event_name == 'push' || inputs.what != 'ios'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Unpack
+        run: mkdir -p /tmp/klil /tmp/out && unzip -q klil-native.zip -d /tmp/klil
+      - name: Build
+        env:
+          KLIL_KEYSTORE: ${{ secrets.KLIL_KEYSTORE }}
+          KLIL_KEYSTORE_PASS: ${{ secrets.KLIL_KEYSTORE_PASS }}
+          KLIL_KEY_PASS: ${{ secrets.KLIL_KEY_PASS }}
+          KLIL_KEY_ALIAS: ${{ secrets.KLIL_KEY_ALIAS }}
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES }}
+        run: |
+          export KLIL_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          bash /tmp/klil/ci/android.sh "$GITHUB_WORKSPACE" /tmp/out
+      - name: File for Google Play
+        uses: actions/upload-artifact@v4
+        with: { name: Klil-Google-Play, path: '/tmp/klil/*.aab', if-no-files-found: ignore }
+      - name: Test app for a phone
+        uses: actions/upload-artifact@v4
+        with: { name: Klil-test-apk, path: /tmp/klil/klil-debug.apk, if-no-files-found: ignore }
+      - name: Emulator needs KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Use the app on Android 16
+        continue-on-error: true
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash /tmp/klil/ci/android-test.sh /tmp/out
+      - name: Use the app on Android 11
+        continue-on-error: true
+        timeout-minutes: 25
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash /tmp/klil/ci/android-test.sh /tmp/out
+      - name: Keep the report
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: bash /tmp/klil/ci/results.sh /tmp/out ci-android
+
+  ios:
+    if: github.event_name == 'push' || inputs.what != 'android'
+    runs-on: macos-26
+    timeout-minutes: 75
+    env:
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Use Xcode 26 (required by Apple)
+        run: |
+          X=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - name: Unpack
+        run: mkdir -p /tmp/klil /tmp/out && unzip -q klil-native.zip -d /tmp/klil && echo "KLIL_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+      - name: Build and check in a simulator
+        run: bash /tmp/klil/ci/ios.sh "$GITHUB_WORKSPACE" /tmp/out
+      - name: Send to App Store Connect (TestFlight)
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: bash /tmp/klil/ci/ios-upload.sh /tmp/out
+      - name: Keep the report
+        if: always()
+        env: { TOKEN: '${{ github.token }}' }
+        run: bash /tmp/klil/ci/results.sh /tmp/out ci-ios
