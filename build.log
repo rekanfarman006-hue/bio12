@@ -1,0 +1,51 @@
+
+added 97 packages in 12s
+page v226, 3.4M
+✔ Adding native Xcode project in ios in 77.29ms
+✔ add in 77.95ms
+✔ Copying web assets from www to ios/App/App/public in 78.16ms
+✔ Creating capacitor.config.json in ios/App/App in 5.15ms
+✔ copy ios in 121.86ms
+✔ Updating iOS plugins in 1.87ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 3 Capacitor plugins for ios:
+       @capacitor/app@8.1.3
+       @capacitor/keyboard@8.0.7
+       @capacitor/local-notifications@8.3.2
+✔ update ios in 45.20ms
+[success] ios platform added!
+Follow the Developer Workflow guide to get building:
+https://capacitorjs.com/docs/basics/workflow
+✔ Copying web assets from www to ios/App/App/public in 36.59ms
+✔ Creating capacitor.config.json in ios/App/App in 1.60ms
+✔ copy ios in 67.36ms
+✔ Updating iOS plugins in 2.27ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 3 Capacitor plugins for ios:
+       @capacitor/app@8.1.3
+       @capacitor/keyboard@8.0.7
+       @capacitor/local-notifications@8.3.2
+✔ update ios in 59.65ms
+[info] Sync finished in 0.159s
+project ready: AppDelegate.swift, SceneDelegate.swift, KlilViewController.swift, KlilPlugin.swift, WebUpdate.swift
+--- simulator build
+simulator: CDAFAD62-9CA9-4E8B-ADA6-D281F7D0C3B2|iPhone 17 Pro|iOS-26-5
+SIM-BUILD-OK
+--- check in the simulator
+com.klil.app: 11054
+first opening: 25.8 s, page ready: true
+step 0: cls=notranslate napp napp-ios | plat=ios | kn=true | env={"build":8,"dev":"i-30","ver":"2.0.0","fcm":false} | store=ios | sat=62px | size=402x874 of 402x874 | secure=true | subtle=true | caches=true | voice=true | ver=Klil v226 | ready=true | err=null | qs=9230 | origin=capacitor://localhost
+step 1: lesson store 2000000 | katex true css true | update {"state":"same"}
+step 2: login sheet, inputs 2
+step 3: dark
+step 4: landscape 402x402
+step 5: back to 402x874 notifications prompt
+step 6: share sheet
+com.klil.app: 15622
+opening 2: 6.7 s, page ready: true
+com.klil.app: 15839
+opening 3: 7.3 s, page ready: true
+grep: /tmp/app.log: No such file or directory
+CHECK-DONE
