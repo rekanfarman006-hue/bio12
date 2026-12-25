@@ -1,0 +1,27 @@
+KLIL start: Starting: Intent { cmp=com.klil.app/.MainActivity } Status: ok LaunchState: COLD Activity: com.klil.app/.MainActivity TotalTime: 5235 WaitTime: 5258 Complete
+KLIL connected: true
+KLIL page: {"cls":"notranslate napp napp-android","plat":"android","kn":true,"env":{"dev":"a-b3","model":"sdk_gphone64_x86_64","ver":"2.0.0","build":1008,"os":36,"fcm":true,"ins":[51.80952453613281,0,24,0]},"store":"twa","sat":"51.80952453613281px","sab":"24px","envtop":"52px","size":"412x915 of 412x915","secure":true,"subtle":true,"caches":true,"voice":true,"ver":"Klil v226","ready":true,"err":null,"qs":9230,"ua":"Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36","dark":false,"font":true,"sig":null}
+KLIL sig: sdk_gphone64_x86_64|Android Emulator OpenGL ES Translator (Google SwiftShader)|108x240|2
+KLIL lesson store: 2000000
+KLIL katex: true true
+KLIL update: {"state":"same"}
+KLIL voice: {"ok":true}
+KLIL back in a section: main
+KLIL keyboard: {"before":915,"after":[578,"0px","INPUT"]}
+KLIL photo size open/closed: [1012686,15580]
+KLIL secure flag: 1
+KLIL landscape: 915x412 sal 51.81px
+KLIL portrait: 412x915
+KLIL allowed: true
+KLIL notification after seconds (12 planned): -1
+KLIL share opens: com.android.intentresolver/.ChooserActivityLauncher
+KLIL calendar file opens: com.google.android.gms/.auth.uiflows.addaccount.PreAddAccountActivity
+KLIL room link: ["grp","ABC234"]
+KLIL back on the main page leaves to: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+KLIL newer page files: 10
+KLIL newer page is used: Klil v9001 true
+KLIL broken page files: 10
+KLIL after a broken page: Klil v226 true
+KLIL offline: [true,null,9230,true]
+KLIL crashes: 0
+KLIL END: ok

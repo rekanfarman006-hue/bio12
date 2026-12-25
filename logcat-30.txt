@@ -1,0 +1,150 @@
+12-25 21:50:18.410   497  2320 I ActivityManager: Killing 6509:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i1 (adj 0): isolated not needed
+12-25 21:50:19.662   497   538 I ActivityManager: Start proc 6667:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i2 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:50:19.708  6614  6614 D Capacitor: Starting BridgeActivity
+12-25 21:50:19.718  6614  6614 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:50:19.739  6614  6614 W Capacitor: Unable to read file at path public/plugins
+12-25 21:50:19.739  6614  6614 D Capacitor: Loading app at https://localhost
+12-25 21:50:19.752  6614  6614 D Capacitor: App started
+12-25 21:50:19.753  6614  6614 D Capacitor/AppPlugin: Firing change: true
+12-25 21:50:19.753  6614  6614 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:50:19.753  6614  6614 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:50:19.753  6614  6614 D Capacitor: App resumed
+12-25 21:50:19.881  6614  6659 E Capacitor: Unable to inject Capacitor, Plugins won't work
+12-25 21:50:19.928  6667  6707 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:50:19.928  6667  6707 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:50:30.650   497   659 I ActivityManager: Killing 6667:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i2 (adj 0): isolated not needed
+12-25 21:50:31.394   497   538 I ActivityManager: Start proc 6774:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i3 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:50:31.747  6731  6731 D Capacitor: Starting BridgeActivity
+12-25 21:50:31.754  6731  6731 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:50:31.766  6731  6731 W Capacitor: Unable to read file at path public/plugins
+12-25 21:50:31.767  6731  6731 D Capacitor: Loading app at https://localhost
+12-25 21:50:31.772  6731  6731 D Capacitor: App started
+12-25 21:50:31.773  6731  6731 D Capacitor/AppPlugin: Firing change: true
+12-25 21:50:31.773  6731  6731 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:50:31.773  6731  6731 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:50:31.773  6731  6731 D Capacitor: App resumed
+12-25 21:50:31.897  6731  6788 E Capacitor: Unable to inject Capacitor, Plugins won't work
+12-25 21:50:31.943  6774  6822 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:50:31.944  6774  6822 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:50:42.525   497  2151 I ActivityManager: Killing 6774:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i3 (adj 0): isolated not needed
+12-25 21:50:43.213   497   538 I ActivityManager: Start proc 6887:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i4 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:50:43.425  6849  6849 D Capacitor: Starting BridgeActivity
+12-25 21:50:43.434  6849  6849 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:50:43.464  6849  6849 W Capacitor: Unable to read file at path public/plugins
+12-25 21:50:43.464  6849  6849 D Capacitor: Loading app at https://localhost
+12-25 21:50:43.476  6849  6849 D Capacitor: App started
+12-25 21:50:43.476  6849  6849 D Capacitor/AppPlugin: Firing change: true
+12-25 21:50:43.476  6849  6849 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:50:43.476  6849  6849 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:50:43.476  6849  6849 D Capacitor: App resumed
+12-25 21:50:43.620  6849  6910 E Capacitor: Unable to inject Capacitor, Plugins won't work
+12-25 21:50:43.725  6887  6941 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:50:43.726  6887  6941 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:50:54.395   497   659 I ActivityManager: Killing 6887:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i4 (adj 0): isolated not needed
+12-25 21:50:55.029   497   538 I ActivityManager: Start proc 7004:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:50:55.524  6965  6965 D Capacitor: Starting BridgeActivity
+12-25 21:50:55.538  6965  6965 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:50:55.565  6965  6965 W Capacitor: Unable to read file at path public/plugins
+12-25 21:50:55.566  6965  6965 D Capacitor: Loading app at https://localhost
+12-25 21:50:55.574  6965  6965 D Capacitor: App started
+12-25 21:50:55.575  6965  6965 D Capacitor/AppPlugin: Firing change: true
+12-25 21:50:55.575  6965  6965 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:50:55.575  6965  6965 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:50:55.575  6965  6965 D Capacitor: App resumed
+12-25 21:50:55.741  6965  7033 E Capacitor: Unable to inject Capacitor, Plugins won't work
+12-25 21:50:55.804  7004  7058 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:50:55.804  7004  7058 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:51:06.341   497  1149 I ActivityManager: Killing 7004:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i5 (adj 0): isolated not needed
+12-25 21:51:06.840   497   538 I ActivityManager: Start proc 7143:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:51:06.867  7082  7082 D Capacitor: Starting BridgeActivity
+12-25 21:51:06.885  7082  7082 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:51:06.914  7082  7082 W Capacitor: Unable to read file at path public/plugins
+12-25 21:51:06.914  7082  7082 D Capacitor: Loading app at https://localhost
+12-25 21:51:06.946  7082  7082 D Capacitor: App started
+12-25 21:51:06.953  7082  7082 D Capacitor/AppPlugin: Firing change: true
+12-25 21:51:06.953  7082  7082 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:51:06.953  7082  7082 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:51:06.953  7082  7082 D Capacitor: App resumed
+12-25 21:51:07.684  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:07.685  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580816, pluginId: Klil, methodName: shown
+12-25 21:51:07.685  7082  7082 V Capacitor: callback: 34580816, pluginId: Klil, methodName: shown, methodData: {}
+12-25 21:51:07.686  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:07.702  7143  7173 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:51:07.702  7143  7173 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:51:07.901  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:07.902  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580817, pluginId: App, methodName: addListener
+12-25 21:51:07.902  7082  7082 V Capacitor: callback: 34580817, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+12-25 21:51:07.902  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:07.902  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580818, pluginId: App, methodName: getLaunchUrl
+12-25 21:51:07.902  7082  7082 V Capacitor: callback: 34580818, pluginId: App, methodName: getLaunchUrl, methodData: {}
+12-25 21:51:07.902  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:07.902  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580819, pluginId: Klil, methodName: addListener
+12-25 21:51:07.903  7082  7082 V Capacitor: callback: 34580819, pluginId: Klil, methodName: addListener, methodData: {"eventName":"back"}
+12-25 21:51:07.903  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:07.903  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580820, pluginId: Klil, methodName: addListener
+12-25 21:51:07.903  7082  7082 V Capacitor: callback: 34580820, pluginId: Klil, methodName: addListener, methodData: {"eventName":"cap"}
+12-25 21:51:07.903  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:07.903  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580821, pluginId: App, methodName: addListener
+12-25 21:51:07.903  7082  7082 V Capacitor: callback: 34580821, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-25 21:51:08.571  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:08.578  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:08.579  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580822, pluginId: Klil, methodName: bars
+12-25 21:51:08.579  7082  7082 V Capacitor: callback: 34580822, pluginId: Klil, methodName: bars, methodData: {"top":false,"bottom":false,"dark":false}
+12-25 21:51:08.596  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:08.597  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:08.597  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580823, pluginId: Klil, methodName: ready
+12-25 21:51:08.597  7082  7082 V Capacitor: callback: 34580823, pluginId: Klil, methodName: ready, methodData: {}
+12-25 21:51:08.606  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:14.825  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:14.826  7082  7082 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 34580824, pluginId: Klil, methodName: update
+12-25 21:51:14.826  7082  7082 V Capacitor: callback: 34580824, pluginId: Klil, methodName: update, methodData: {}
+12-25 21:51:14.827  7082  7188 I CapacitorCookies: Getting cookies at: 'https://rekanfarman006-hue.github.io/bio12/index.html'
+12-25 21:51:15.442  7082  7082 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: {"state":"same"}
+12-25 21:51:20.067   497  2323 I ActivityManager: Killing 7143:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i6 (adj 0): isolated not needed
+12-25 21:51:20.841   497   538 I ActivityManager: Start proc 7311:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i7 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:51:20.894  7266  7330 W chromium: [WARNING:dns_config_service_posix.cc(341)] Failed to read DnsConfig.
+12-25 21:51:20.916  7266  7266 D Capacitor: Starting BridgeActivity
+12-25 21:51:20.935  7266  7266 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:51:20.980  7266  7266 W Capacitor: Unable to read file at path public/plugins
+12-25 21:51:20.980  7266  7266 D Capacitor: Loading app at https://localhost
+12-25 21:51:21.020  7266  7266 D Capacitor: App started
+12-25 21:51:21.021  7266  7266 D Capacitor/AppPlugin: Firing change: true
+12-25 21:51:21.021  7266  7266 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:51:21.021  7266  7266 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:51:21.021  7266  7266 D Capacitor: App resumed
+12-25 21:51:21.492  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:21.493  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803800, pluginId: Klil, methodName: shown
+12-25 21:51:21.493  7266  7266 V Capacitor: callback: 114803800, pluginId: Klil, methodName: shown, methodData: {}
+12-25 21:51:21.494  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:21.510  7311  7360 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:51:21.511  7311  7360 E chromium: [ERROR:tile_manager.cc(793)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:51:21.748  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:21.749  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803801, pluginId: App, methodName: addListener
+12-25 21:51:21.749  7266  7266 V Capacitor: callback: 114803801, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+12-25 21:51:21.749  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:21.749  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803802, pluginId: App, methodName: getLaunchUrl
+12-25 21:51:21.749  7266  7266 V Capacitor: callback: 114803802, pluginId: App, methodName: getLaunchUrl, methodData: {}
+12-25 21:51:21.749  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:21.750  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803803, pluginId: Klil, methodName: addListener
+12-25 21:51:21.750  7266  7266 V Capacitor: callback: 114803803, pluginId: Klil, methodName: addListener, methodData: {"eventName":"back"}
+12-25 21:51:21.750  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:21.750  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803804, pluginId: Klil, methodName: addListener
+12-25 21:51:21.750  7266  7266 V Capacitor: callback: 114803804, pluginId: Klil, methodName: addListener, methodData: {"eventName":"cap"}
+12-25 21:51:21.750  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:21.750  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803805, pluginId: App, methodName: addListener
+12-25 21:51:21.750  7266  7266 V Capacitor: callback: 114803805, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-25 21:51:23.771  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:23.772  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:23.772  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803806, pluginId: Klil, methodName: ready
+12-25 21:51:23.772  7266  7266 V Capacitor: callback: 114803806, pluginId: Klil, methodName: ready, methodData: {}
+12-25 21:51:23.784  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:23.784  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803807, pluginId: Klil, methodName: bars
+12-25 21:51:23.784  7266  7266 V Capacitor: callback: 114803807, pluginId: Klil, methodName: bars, methodData: {"top":false,"bottom":false,"dark":false}
+12-25 21:51:23.934  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:23.934  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: undefined
+12-25 21:51:23.979  7266  7266 E Capacitor/Console: File: https://localhost/ - Line 3386 - Msg: [object Object]
+12-25 21:51:28.637  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 340 - Msg: [object Object]
+12-25 21:51:28.637  7266  7266 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 114803808, pluginId: Klil, methodName: update
+12-25 21:51:28.637  7266  7266 V Capacitor: callback: 114803808, pluginId: Klil, methodName: update, methodData: {}
+12-25 21:51:28.639  7266  7378 I CapacitorCookies: Getting cookies at: 'https://rekanfarman006-hue.github.io/bio12/index.html'
+12-25 21:51:28.640  7266  7266 I Capacitor/Console: File: https://localhost/ - Line 324 - Msg: {"state":"err"}

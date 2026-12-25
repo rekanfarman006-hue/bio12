@@ -1,0 +1,150 @@
+12-25 21:46:04.595  6312  6340 I chromium: [1225/214604.595920:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:46:04.624   643  1134 I ActivityManager: Start proc 6343:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i5 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:46:04.636  6312  6361 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-25 21:46:04.637  6343  6343 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 21:46:04.639  6312  6345 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-25 21:46:04.684  6312  6312 D Capacitor: Starting BridgeActivity
+12-25 21:46:04.699  6312  6312 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:46:04.724  6312  6312 W Capacitor: Unable to read file at path public/plugins
+12-25 21:46:04.726  6312  6312 D Capacitor: Loading app at https://localhost
+12-25 21:46:04.736  6312  6312 D Capacitor: App started
+12-25 21:46:04.737  6312  6312 D Capacitor/AppPlugin: Firing change: true
+12-25 21:46:04.737  6312  6312 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:46:04.737  6312  6312 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:46:04.737  6312  6312 D Capacitor: App resumed
+12-25 21:46:04.847  6343  6371 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 21:46:04.847  6343  6371 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 21:46:04.847  6343  6371 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 21:46:04.890  6312  6382 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 21:46:04.940  6343  6392 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:46:04.941  6343  6392 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:46:15.840  6343  6343 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 21:46:15.846   643  1885 I ActivityManager: Killing 6343:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i5 (adj 0): isolated not needed
+12-25 21:46:16.304  6414  6414 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~mjE6sdisHtT4vezxQrzcew==/com.google.android.webview-QNtrfOys-XXvQZG-b68BsQ==/WebViewGoogle.apk): ok
+12-25 21:46:16.307  6414  6443 E chromium: [1225/214616.307261:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-25 21:46:16.307  6414  6443 I chromium: [1225/214616.307486:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:46:16.376   643   673 I ActivityManager: Start proc 6446:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i6 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:46:16.430  6446  6446 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 21:46:16.522  6414  6414 D Capacitor: Starting BridgeActivity
+12-25 21:46:16.541  6414  6414 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:46:16.579  6414  6414 W Capacitor: Unable to read file at path public/plugins
+12-25 21:46:16.586  6414  6414 D Capacitor: Loading app at https://localhost
+12-25 21:46:16.606  6414  6414 D Capacitor: App started
+12-25 21:46:16.608  6414  6414 D Capacitor/AppPlugin: Firing change: true
+12-25 21:46:16.608  6414  6414 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:46:16.608  6414  6414 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:46:16.608  6414  6414 D Capacitor: App resumed
+12-25 21:46:16.820  6446  6473 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 21:46:16.829  6446  6473 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 21:46:16.829  6446  6473 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 21:46:16.939  6414  6484 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 21:46:16.973  6446  6494 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:46:16.974  6446  6494 E chromium: [ERROR:tile_manager.cc(937)] WARNING: tile memory limits exceeded, some content may not draw
+12-25 21:46:27.674  6446  6446 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 21:46:27.681   643  1134 I ActivityManager: Killing 6446:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i6 (adj 0): isolated not needed
+12-25 21:46:29.307  6522  6522 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~mjE6sdisHtT4vezxQrzcew==/com.google.android.webview-QNtrfOys-XXvQZG-b68BsQ==/WebViewGoogle.apk): ok
+12-25 21:46:29.308  6522  6551 E chromium: [1225/214629.308574:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-25 21:46:29.308  6522  6551 I chromium: [1225/214629.308844:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:46:29.346   643  1134 I ActivityManager: Start proc 6561:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i7 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:46:29.356  6561  6561 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 21:46:29.408  6522  6522 D Capacitor: Starting BridgeActivity
+12-25 21:46:29.420  6522  6522 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:46:29.441  6522  6522 W Capacitor: Unable to read file at path public/plugins
+12-25 21:46:29.443  6522  6522 D Capacitor: Loading app at https://localhost
+12-25 21:46:29.455  6522  6522 D Capacitor: App started
+12-25 21:46:29.456  6522  6522 D Capacitor/AppPlugin: Firing change: true
+12-25 21:46:29.456  6522  6522 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:46:29.456  6522  6522 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:46:29.456  6522  6522 D Capacitor: App resumed
+12-25 21:46:29.463  6561  6575 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 21:46:29.463  6561  6575 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 21:46:29.463  6561  6575 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 21:46:29.533  6522  6586 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 21:46:30.630  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:30.645  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255141, pluginId: Klil, methodName: shown
+12-25 21:46:30.645  6522  6522 V Capacitor: callback: 107255141, pluginId: Klil, methodName: shown, methodData: {}
+12-25 21:46:30.654  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:30.655  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:30.655  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:30.655  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:30.656  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255142, pluginId: App, methodName: addListener
+12-25 21:46:30.656  6522  6522 V Capacitor: callback: 107255142, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+12-25 21:46:30.656  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255143, pluginId: App, methodName: getLaunchUrl
+12-25 21:46:30.656  6522  6522 V Capacitor: callback: 107255143, pluginId: App, methodName: getLaunchUrl, methodData: {}
+12-25 21:46:30.656  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255144, pluginId: Klil, methodName: addListener
+12-25 21:46:30.656  6522  6522 V Capacitor: callback: 107255144, pluginId: Klil, methodName: addListener, methodData: {"eventName":"back"}
+12-25 21:46:30.656  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255145, pluginId: Klil, methodName: addListener
+12-25 21:46:30.656  6522  6522 V Capacitor: callback: 107255145, pluginId: Klil, methodName: addListener, methodData: {"eventName":"cap"}
+12-25 21:46:30.663  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:30.755  6522  6522 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:30.755  6522  6522 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:30.759  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255146, pluginId: App, methodName: addListener
+12-25 21:46:30.764  6522  6522 V Capacitor: callback: 107255146, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-25 21:46:32.854  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:32.854  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255147, pluginId: Klil, methodName: ready
+12-25 21:46:32.855  6522  6522 V Capacitor: callback: 107255147, pluginId: Klil, methodName: ready, methodData: {}
+12-25 21:46:32.860  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:32.861  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255148, pluginId: Klil, methodName: bars
+12-25 21:46:32.862  6522  6522 V Capacitor: callback: 107255148, pluginId: Klil, methodName: bars, methodData: {"top":false,"bottom":false,"dark":false}
+12-25 21:46:32.862  6522  6522 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:32.931  6522  6522 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:37.655  6522  6522 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:37.655  6522  6522 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 107255149, pluginId: Klil, methodName: update
+12-25 21:46:37.655  6522  6522 V Capacitor: callback: 107255149, pluginId: Klil, methodName: update, methodData: {}
+12-25 21:46:37.658  6522  6616 I CapacitorCookies: Getting cookies at: 'https://rekanfarman006-hue.github.io/bio12/index.html'
+12-25 21:46:38.311  6522  6522 I Capacitor/Console: File:  - Line 323 - Msg: {"state":"same"}
+12-25 21:46:42.882  6561  6561 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 21:46:42.886   643  1971 I ActivityManager: Killing 6561:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a216i7 (adj 0): isolated not needed
+12-25 21:46:43.367  6667  6667 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using class loader ns clns-11 (caller=/data/app/~~mjE6sdisHtT4vezxQrzcew==/com.google.android.webview-QNtrfOys-XXvQZG-b68BsQ==/WebViewGoogle.apk): ok
+12-25 21:46:43.370  6667  6695 E chromium: [1225/214643.369856:ERROR:variations_seed_loader.cc(39)] Seed missing signature.
+12-25 21:46:43.370  6667  6695 I chromium: [1225/214643.370136:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 21:46:43.413  6667  6702 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-25 21:46:43.498   643   673 I ActivityManager: Start proc 6712:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i8 for  {com.klil.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-25 21:46:43.547  6712  6712 I cr_WebViewApkApp: version=133.0.6943.137 (694313738) minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-25 21:46:43.631  6667  6667 D Capacitor: Starting BridgeActivity
+12-25 21:46:43.658  6667  6667 D Capacitor: Not registering disabled plugin: SystemBars
+12-25 21:46:43.695  6667  6667 W Capacitor: Unable to read file at path public/plugins
+12-25 21:46:43.698  6667  6667 D Capacitor: Loading app at https://localhost
+12-25 21:46:43.733  6667  6667 D Capacitor: App started
+12-25 21:46:43.734  6667  6667 D Capacitor/AppPlugin: Firing change: true
+12-25 21:46:43.734  6667  6667 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-25 21:46:43.734  6667  6667 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-25 21:46:43.734  6667  6667 D Capacitor: App resumed
+12-25 21:46:43.737  6712  6727 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 21:46:43.737  6712  6727 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 21:46:43.737  6712  6727 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 21:46:44.045  6667  6730 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 21:46:45.593  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:45.608  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874751, pluginId: Klil, methodName: shown
+12-25 21:46:45.608  6667  6667 V Capacitor: callback: 99874751, pluginId: Klil, methodName: shown, methodData: {}
+12-25 21:46:45.619  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:45.620  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:45.620  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:45.620  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:45.622  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874752, pluginId: App, methodName: addListener
+12-25 21:46:45.623  6667  6667 V Capacitor: callback: 99874752, pluginId: App, methodName: addListener, methodData: {"eventName":"appUrlOpen"}
+12-25 21:46:45.623  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874753, pluginId: App, methodName: getLaunchUrl
+12-25 21:46:45.623  6667  6667 V Capacitor: callback: 99874753, pluginId: App, methodName: getLaunchUrl, methodData: {}
+12-25 21:46:45.623  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874754, pluginId: Klil, methodName: addListener
+12-25 21:46:45.623  6667  6667 V Capacitor: callback: 99874754, pluginId: Klil, methodName: addListener, methodData: {"eventName":"back"}
+12-25 21:46:45.623  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874755, pluginId: Klil, methodName: addListener
+12-25 21:46:45.623  6667  6667 V Capacitor: callback: 99874755, pluginId: Klil, methodName: addListener, methodData: {"eventName":"cap"}
+12-25 21:46:45.625  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:45.713  6667  6667 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:45.714  6667  6667 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:45.714  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874756, pluginId: App, methodName: addListener
+12-25 21:46:45.715  6667  6667 V Capacitor: callback: 99874756, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-25 21:46:47.903  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:47.903  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874757, pluginId: Klil, methodName: ready
+12-25 21:46:47.903  6667  6667 V Capacitor: callback: 99874757, pluginId: Klil, methodName: ready, methodData: {}
+12-25 21:46:47.974  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:48.001  6667  6667 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:48.002  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874758, pluginId: Klil, methodName: bars
+12-25 21:46:48.002  6667  6667 V Capacitor: callback: 99874758, pluginId: Klil, methodName: bars, methodData: {"top":false,"bottom":false,"dark":false}
+12-25 21:46:48.036  6667  6667 E Capacitor/Console: File: https://localhost/ - Line 2033 - Msg: [object Object]
+12-25 21:46:48.565  6667  6667 I Capacitor/Console: File:  - Line 323 - Msg: undefined
+12-25 21:46:52.616  6667  6667 I Capacitor/Console: File:  - Line 339 - Msg: [object Object]
+12-25 21:46:52.616  6667  6667 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 99874759, pluginId: Klil, methodName: update
+12-25 21:46:52.616  6667  6667 V Capacitor: callback: 99874759, pluginId: Klil, methodName: update, methodData: {}
+12-25 21:46:52.619  6667  6761 I CapacitorCookies: Getting cookies at: 'https://rekanfarman006-hue.github.io/bio12/index.html'
+12-25 21:46:52.621  6667  6667 I Capacitor/Console: File:  - Line 323 - Msg: {"state":"err"}
