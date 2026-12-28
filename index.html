@@ -1581,6 +1581,10 @@ function userOf(s){const p=phoneOf(s);return p!=null?p:digits(s).toLowerCase().r
 function digits(s){return String(s||'').replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776)}
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function keepMark(k,v){for(let n=0;n<2;n++)try{localStorage.setItem(k,v);return true}catch(e){try{Object.keys(localStorage).forEach(x=>{if(x.startsWith('bio_bodies_'))localStorage.removeItem(x)})}catch(x){}}return false}
+const MARKS={};function getMark(k){let v=null;try{v=localStorage.getItem(k)}catch(e){}return v==null?(k in MARKS?MARKS[k]:null):v}
+function setMark(k,v){MARKS[k]=String(v);return keepMark(k,String(v))}
+const ageOf=x=>Date.now()-Date.parse(x.created_at);
 let MTON=false;
 // math typesetting for LTR formula runs: stacked fractions a/b and radicals √(…); input is already HTML-escaped
 function mt(s){
@@ -2305,16 +2309,18 @@ function supLnk(t){return t.replace(/https:\/\/[^\s<>"']+/g,u=>{const v=u.replac
 function supDay(d){const t=new Date(),y=new Date(Date.now()-864e5),f=x=>x.toISOString().slice(0,10);return d===f(t)?'ئەمڕۆ':d===f(y)?'دوێنێ':fmtD(d)}
 // unread replies from the admin: remembered per student on this device
 function supKey(){return 'klil-supseen-'+(ST.user?ST.user.id:'')}
-function supSeen(){const L=SUP.L||[];let mx=0;L.forEach(m=>{if(m.from_admin&&m.id>mx)mx=m.id});let old=0;try{old=+localStorage.getItem(supKey())||0}catch(e){}
-  if(mx>old)try{localStorage.setItem(supKey(),String(mx))}catch(e){}if(SUP.unread){SUP.unread=0;const e=document.querySelectorAll('.supbadge');e.forEach(x=>x.remove())}}
-async function supPoll(){if(!sb||!ST.user||(V.lock&&V.paym))return;let seen=0;try{seen=+localStorage.getItem(supKey())||0}catch(e){}
-  try{const r=await sb.from('support_msgs').select('id').eq('user_id',ST.user.id).eq('from_admin',true).gt('id',seen).limit(20);if(r.error)return;const n=(r.data||[]).length;
+function supSeen(){const L=SUP.L||[];let mx=0;L.forEach(m=>{if(m.from_admin&&m.id>mx)mx=m.id});const old=+getMark(supKey())||0;
+  if(mx>old)setMark(supKey(),mx);if(SUP.unread){SUP.unread=0;const e=document.querySelectorAll('.supbadge');e.forEach(x=>x.remove())}}
+async function supPoll(){if(!sb||!ST.user||(V.lock&&V.paym))return;const mk=getMark(supKey());let seen=+mk||0;
+  try{const r=await sb.from('support_msgs').select('id,created_at').eq('user_id',ST.user.id).eq('from_admin',true).gt('id',seen).order('id',{ascending:false}).limit(20);if(r.error)return;let L=r.data||[];
+    // new login or new phone: only the last 3 days can still be unread, everything older counts as read
+    if(mk==null&&L.length){const nw=L.filter(m=>ageOf(m)<2592e5);seen=nw.length?nw[nw.length-1].id-1:L[0].id;setMark(supKey(),seen);L=nw}const n=L.length;
     if(n!==(SUP.unread||0)){const up=n>(SUP.unread||0);SUP.unread=n;const ae=document.activeElement;if(!RUN&&!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))render();if(up&&n)supPop(seen)}}catch(e){}}
 // show the admin's newest reply as a card on screen (once per message), so the student sees it right away
 async function supPop(seen){if(!sb||!ST.user||document.getElementById('suppop'))return;if(V.lock&&V.paym)return;if(RUN&&RUN.mode==='exam'&&!RUN.submitted){toast('نامەیەکی نوێت هەیە لە Klil');return}
-  const k='klil-suppop-'+ST.user.id;let shown=0;try{shown=+localStorage.getItem(k)||0}catch(e){}
+  const k='klil-suppop-'+ST.user.id;const mk=getMark(k),shown=+mk||0;
   try{const r=await sb.from('support_msgs').select('id,body,img_path,created_at').eq('user_id',ST.user.id).eq('from_admin',true).gt('id',Math.max(seen||0,shown)).order('id',{ascending:false}).limit(1);
-    const m=r.data&&r.data[0];if(!m||document.getElementById('suppop'))return;try{localStorage.setItem(k,String(m.id))}catch(e){}
+    const m=r.data&&r.data[0];if(!m||document.getElementById('suppop'))return;setMark(k,m.id);if(ageOf(m)>(mk==null?9e5:2592e5))return;
     kToast({id:'suppop',lg:1,icon:'<img src="'+LOGO+'" alt="">',title:'نامەیەکی نوێ لە Klil',sub:m.body?esc(String(m.body).replace(/\s+/g,' ').trim()):'📷 وێنەیەک',ms:9000,
       open:()=>{if(RUN&&!RUN.submitted)return;V.lock=1;V.paym={m:'fib',from:'me'};payCfg();render()}});
   }catch(e){toast('نامەیەکی نوێت هەیە لە Klil · پڕۆفایل ← نامەکانم')}}
@@ -2470,7 +2476,9 @@ function uNick(){const P=ST.prof;return P?(P.nick||P.username||''):''}
 function myAv(){const P=ST.prof;let v=P&&P.avatar;if(!v){try{v=+localStorage.getItem('klil_av'+(ST.user?ST.user.id:''))||0}catch(e){v=0}}return v>0&&v<17?+v:0}
 function avatar(){const pro=proReal()||trialOn(),n=uNick().trim(),av=myAv();return '<span class="uav'+(pro?' pro':' free')+(av?' img':'')+'">'+(av?'<img src="'+I3D['a'+av]+'" alt="">':'<span>'+esc((n.charAt(0)||'?').toUpperCase())+'</span>')+(pro?'<i>PRO</i>':(ST.user?'<i class="fr">FREE</i>':''))+(SUP.unread?'<b class="accdot"></b>':'')+'</span>'}
 function accBtn(){return ST.user?'<button class="uavb" data-act="me" aria-label="پڕۆفایل">'+avatar()+'</button>':'<button class="acc" data-act="login">چوونەژوورەوە</button>'}
-function annUnread(){const L=ST.annL||[];if(!L.length)return 0;const r=new Set(load('klil_ann_read',[]));return L.filter(a=>!r.has(a.id)).length}
+function annUnread(){const L=ST.annL||[];if(!L.length)return 0;const r=new Set(load('klil_ann_read',[]));return L.filter(a=>!r.has(a.id)&&annLive(a)).length}
+// finished announcements stay in the list but are never "new" again
+function annLive(a){return a.expires_at?Date.parse(a.expires_at)>Date.now():ageOf(a)<6048e5}
 function bellBtn(){if(!ST.user)return '';const n=annUnread();return '<button class="hbell" data-act="annlist" aria-label="ئاگادارکردنەوەکان"><img class=\"i3f\" src=\"'+I3D.bell+'\" alt=\"\">'+(n?'<i class="num">'+n+'</i>':'')+'</button>'}
 // main page top: the student's own name and picture instead of the app name
 function homeHeader(){if(!ST.user)return header('Klil','کلیلی سەرکەوتنی پۆلی 12',false,streakChip()+accBtn());const pro=proReal();
@@ -4965,7 +4973,8 @@ function apkSheet(){return sheet('<div class="apkup"><img src="'+LOGO+'" alt="Kl
 // ================= ANNOUNCEMENTS (ئاگادارکردنەوەی ئەدمین) =================
 let ANN_T=null;
 async function annPoll(){if(!sb||!ST.ready||V.ob)return;let r;try{r=await sb.from('announcements').select('*').order('id',{ascending:false}).limit(30)}catch(e){return}if(!r)return;if(r.error||!r.data)return;const was=annUnread();ST.annL=r.data;if(annUnread()!==was&&!RUN){const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))render()}
-  const seen=new Set(load('klil_ann_seen',[]));const a=r.data.find(x=>!seen.has(x.id));if(!a)return;seen.add(a.id);save('klil_ann_seen',[...seen].slice(-100));annShow(a)}
+  let mk=null;try{mk=JSON.parse(getMark('klil_ann_seen'))}catch(e){}const seen=new Set(mk||[]),nw=r.data.filter(x=>!seen.has(x.id));if(!nw.length){if(!mk)setMark('klil_ann_seen','[]');return}
+  setMark('klil_ann_seen',JSON.stringify([...nw.map(x=>x.id),...seen].slice(0,100)));const a=nw.find(x=>annLive(x)&&ageOf(x)<(mk?2592e5:9e5));if(a)annShow(a)}
 // small notification card under the header, next to the bell (v197): one line each, tap to open
 function kToast(o){if(o.id&&document.getElementById(o.id))return null;let w=document.getElementById('ktw');if(!w){w=document.createElement('div');w.id='ktw';w.className='ktw';document.body.appendChild(w)}
   let t=0;try{const hd=document.querySelector('header.top');t=hd?Math.round(hd.getBoundingClientRect().bottom):0}catch(e){}w.style.top=t>0?(t+8)+'px':'calc(var(--sat) + 10px)';
