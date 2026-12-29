@@ -2031,7 +2031,7 @@ function cvOk(k,kind,cv,acc,n){const S=load('klil_cv',{})[k];if(!S||(acc!=null&&
 function cvMark(k,kind,cv,acc,n){if(cv===undefined||acc==='')return;const L=load('klil_cv',{});L[k]={v:cv&&cv[kind]!=null?cv[kind]:null,t:Date.now(),a:acc,n:n};save('klil_cv',L)}
 // ACCB/ACCC: the access each loaded subject was read with. When the student becomes Pro (or it ends), those parts are read again at once
 const ACCB={},ACCC={};
-function accSync(){const a=cvAcc();if(!a||!sb)return;let P=[];SUBS.forEach(s=>{if(ST.bodyOk[s]&&ACCB[s]&&ACCB[s]!==a)P.push(loadBodies(s));if(FC.loaded[s]&&ACCC[s]&&ACCC[s]!==a){FC.loaded[s]=0;if(s===FC.sub)P.push(fcText(s))}});
+function accSync(){const a=cvAcc();if(!a||!sb)return;setTimeout(offAuto,4000);let P=[];SUBS.forEach(s=>{if(ST.bodyOk[s]&&ACCB[s]&&ACCB[s]!==a)P.push(loadBodies(s));if(FC.loaded[s]&&ACCC[s]&&ACCC[s]!==a){FC.loaded[s]=0;if(s===FC.sub)P.push(fcText(s))}});
   if(P.length)Promise.all(P).then(()=>{if(!RUN&&!V.lock&&!V.acc&&!V.aiq)render()}).catch(()=>{})}
 function lsPut(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 async function boot(){
@@ -2050,7 +2050,7 @@ async function boot(){
     if(ST.user&&(await devClaim())==='busy')await devDrop();
     BASE={exams:ex.data,index:ix.data};if(!keep){applyBase(ex.data,ix.data);cachedBodies();if(lsPut(CK,JSON.stringify(BASE)))cvp.then(cv=>cvMark('base','q',cv,null,ix.data.length))}
     await loadMe();
-    ST.ready=true;ST.err=null;render();if(KN)setTimeout(nFoBack,3000);loadBoard();loadStats();loadRevs();loadNat();fcInit();apkGate();setTimeout(offFlush,2500);
+    ST.ready=true;ST.err=null;render();if(KN)setTimeout(nFoBack,3000);loadBoard();loadStats();loadRevs();loadNat();fcInit();apkGate();setTimeout(offFlush,2500);setTimeout(offAuto,9000);
   }catch(e){console.error(e);if(!ST.ready){ST.err='net';render()}}
 }
 async function loadMe(){
@@ -2080,18 +2080,22 @@ const IDB=(()=>{let P=null;const db=()=>P||(P=new Promise((ok,no)=>{try{const r=
     set:(k,v)=>db().then(d=>new Promise(ok=>{try{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)}catch(e){ok(false)}})).catch(()=>false)}})();
 const OFF={st:load('klil_off',{}),busy:null,pct:0,na:load('klil_offna',{})};
 const OFFA={};// answers for offline use: only for this signed-in student, only what the server lets them see
-async function offAns(q){const s=q.sub||'bio';if(!ST.user)return null;if(!OFFA[s])OFFA[s]=await IDB.get('a_'+ST.user.id+'_'+s)||{};return OFFA[s][q.id]||null}
+async function offAns(q){const s=q.sub||'bio';if(!ST.user)return null;if(OFFU!==ST.user.id){Object.keys(OFFA).forEach(k=>delete OFFA[k]);OFFU=ST.user.id}if(!OFFA[s])OFFA[s]=await IDB.get('a_'+ST.user.id+'_'+s)||{};return OFFA[s][q.id]||null}
 // answers given offline wait here and are sent to the server when the internet is back
 function offQ(){return load('klil_offq',[])}
 let OFFQ_BUSY=false;
-async function offFlush(){if(OFFQ_BUSY||!sb||!ST.user||navigator.onLine===false)return;let L=offQ();if(!L.length)return;OFFQ_BUSY=true;
-  try{while(L.length){const x=L[0];const r=await sb.rpc('submit_answer',{p_qid:x.q,p_choice:x.p}).catch(e=>({error:e}));if(r.error&&errKey(r.error)==='net')break;L.shift();save('klil_offq',L)}}finally{OFFQ_BUSY=false}}
-window.addEventListener('online',()=>setTimeout(offFlush,1500));
+function offPush(x){const Q=offQ();x.u=ST.user?ST.user.id:'';Q.push(x);if(!keepMark('klil_offq',JSON.stringify(Q)))save('klil_offq',Q)}
+async function offFlush(){if(OFFQ_BUSY||!sb||!ST.user||navigator.onLine===false)return;const me=ST.user.id,mine=x=>!x.u||x.u===me;if(!offQ().some(mine))return;OFFQ_BUSY=true;
+  try{for(;;){const x=offQ().find(mine);if(!x||!ST.user||ST.user.id!==me)break;
+    const r=await (x.t==='ex'?sb.rpc('submit_exam',{p_ex:x.ex,p_ans:x.ans}):x.t==='mx'?sb.rpc('mixed_test_submit',{p_ids:x.ids,p_ans:x.ans}):sb.rpc('submit_answer',{p_qid:x.q,p_choice:x.p})).catch(e=>({error:e}));
+    if(r.error&&errKey(r.error)!=='locked'&&!/^(P0|22|23)/.test(r.error.code||''))break;   // no internet, or not signed in at this moment: keep it; a real refusal is dropped
+    const L=offQ(),i=L.findIndex(y=>JSON.stringify(y)===JSON.stringify(x));if(i>=0)L.splice(i,1);save('klil_offq',L)}}finally{OFFQ_BUSY=false}}
+window.addEventListener('online',()=>{setTimeout(offFlush,1500);setTimeout(offAuto,6000)});
 function offMark(s){OFF.st[s]=todayStr();save('klil_off',OFF.st)}
 async function offDownload(s){if(!sb||OFF.busy)return;if(!navigator.onLine){toast('بۆ دابەزاندن ئینتەرنێت پێویستە.');return}
   OFF.busy=s;OFF.pct=5;render();
   try{await loadBodies(s);OFF.pct=40;render();
-    let na=-1,perr='';if(ST.user){const pk=await sb.rpc('offline_pack',{p_sub:s});let d=pk.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}if(!pk.error&&Array.isArray(d)){const m={};d.forEach(x=>m[x.id]={a:x.a,e:x.e});OFFA[s]=m;na=d.length;await IDB.set('a_'+(ST.user.id)+'_'+s,m)}else perr=String(pk.error&&(pk.error.message||pk.error)||'no data')}else perr='login';OFF.na=OFF.na||{};OFF.na[s]=na;save('klil_offna',OFF.na);if(perr)toast('وەڵامەکان دانەبەزین: '+perr.slice(0,90));
+    let na=-1,perr='';if(ST.user){const pk=await sb.rpc('offline_pack',{p_sub:s});let d=pk.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}if(!pk.error&&Array.isArray(d)){await offKeep(s,d);na=d.length}else perr=String(pk.error&&(pk.error.message||pk.error)||'no data')}else perr='login';OFF.na=OFF.na||{};OFF.na[s]=na;save('klil_offna',OFF.na);if(perr)toast('وەڵامەکان دانەبەزین: '+perr.slice(0,90));
     OFF.pct=50;render();
     FC.loaded[s]=0;await fcText(s);OFF.pct=60;render();
     const ids=ALLQS.filter(q=>q.sub===s&&q.img).map(q=>q.id);
@@ -2101,9 +2105,30 @@ async function offDownload(s){if(!sb||OFF.busy)return;if(!navigator.onLine){toas
       OFF.pct=60+Math.round(38*(i+part.length)/ids.length);render()}
     offMark(s);OFF.busy=null;render();toast(subName(s)+' دابەزێنرا ✓')}
   catch(e){OFF.busy=null;render();toast('دابەزاندن تەواو نەبوو. دووبارە هەوڵ بدەرەوە.')}}
+async function offKeep(s,d){const u=ST.user.id,m={};d.forEach(x=>m[x.id]={a:x.a,e:x.e});OFFA[s]=m;OFFU=u;const cv=await cver();if(await IDB.set('a_'+u+'_'+s,m)&&ST.user&&ST.user.id===u){const S=load('klil_offv',{});S[u+'_'+s]={v:cv&&cv.q!=null?cv.q:null,t:Date.now(),a:cvAcc(),n:d.length};save('klil_offv',S)}}
+// saved answers stay good until the content changes (then again after 3 days at the earliest) or the student's access changes
+function offFresh(s,cv){const x=load('klil_offv',{})[ST.user.id+'_'+s];if(!x||x.a!==cvAcc())return false;const age=Date.now()-x.t;return age>=0&&age<2592e6&&(age<2592e5||(cv&&cv.q!=null&&x.v===cv.q))}
+function offReady(){return !!ST.user&&Object.keys(load('klil_offv',{})).some(k=>k.startsWith(ST.user.id+'_'))}
+let OFFAUTO=0,OFFU=null;const nap=ms=>new Promise(z=>setTimeout(z,ms));
+// runs quietly after the app has opened: nothing on the screen moves, one subject after the other
+async function offAuto(){if(OFFAUTO||OFF.busy||!sb||!ST.user||!ST.ready||!cvAcc()||navigator.onLine===false)return;const c=navigator.connection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;OFFAUTO=1;
+  try{const u=ST.user.id,cv=await cver();if(cv===undefined)return;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+    const go=()=>ST.user&&ST.user.id===u&&navigator.onLine!==false&&!OFF.busy,L=[CUR,...SUBS.filter(s=>s!==CUR)].filter(subCount);
+    for(const s of L){if(!go())return;
+      if(!offFresh(s,cv)){const pk=await sb.rpc('offline_pack',{p_sub:s}).catch(e=>({error:e}));let d=pk.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(e){}}if(pk.error||!Array.isArray(d)){if(errKey(pk.error||{})==='net'&&navigator.onLine===false)return}else if(go())await offKeep(s,d)}
+      if(!go())return;if(!ST.bodyOk[s])await loadBodies(s).catch(()=>{});if(!go())return;if(!FC.loaded[s]&&FC.idx)await fcText(s).catch(()=>{});await nap(1500)}
+    // pictures: the subject in use, the small ones, and everything on Wi-Fi
+    const wifi=!!(c&&c.type==='wifi');for(const s of L){if(s==='arab'&&!wifi)continue;if(s!==CUR&&!wifi&&!/^(chem|phys|kurd)$/.test(s))continue;
+      const ids=[];for(const q of ALLQS)if(q.sub===s&&q.img&&canQ(q)&&!ST.img[q.id]&&!(await IDB.get('im_'+q.id)))ids.push(q.id);
+      for(let i=0;i<ids.length;i+=20){if(!go())return;const r=await sb.from('qimages').select('qid,data').in('qid',ids.slice(i,i+20));if(r.error)break;for(const x of r.data||[])await IDB.set('im_'+x.qid,x.data);await nap(700)}}
+  }catch(e){}finally{OFFAUTO=0}}
+// an exam finished without internet is marked on the phone and sent later
+async function offGrade(R){if(R.wt||R.mt||R.nat||!ST.user)return null;const items={};let good=0;for(const id of R.ids){const q=BYID[id],L=q&&await offAns(q);if(!L)return null;const ok=R.ans[id]!=null&&+R.ans[id]===+L.a;if(ok)good++;items[id]={a:L.a,e:L.e,correct:ok}}
+  const n=R.ids.length;if(R.mix){R.parts=R.parts||{};for(let k=0;k<n;k+=50){if(R.parts[k])continue;const ids=R.ids.slice(k,k+50),a={};ids.forEach(id=>{if(R.ans[id]!=null)a[id]=R.ans[id]});offPush({t:'mx',ids:ids,ans:a})}}else offPush({t:'ex',ex:R.exId,ans:{...R.ans}});
+  return {score:R.mix?(n?Math.round(good*100/n):0):good*2,good,total:n,items}}
 async function offAll(){for(const s of SUBS.filter(subCount)){if(!OFF.st[s])await offDownload(s)}}
 function offDlCard(){const L=SUBS.filter(subCount);if(!L.length||!sb)return '';
-  return '<h2>بەکارهێنان بەبێ ئینتەرنێت</h2><div class="card offdl"><p class="muted" style="margin:0 0 10px;font-size:13px">وانەیەک دابەزێنە بۆ ئەوەی ئەسیلەکان، ڕوونکردنەوەکان، فلاشکاردەکان و وێنەکانی بەبێ ئینتەرنێتیش بکرێنەوە.</p>'+
+  return '<h2>بەکارهێنان بەبێ ئینتەرنێت</h2><div class="card offdl"><p class="muted" style="margin:0 0 10px;font-size:13px">ئەسیلە و وەڵامەکان خۆکارانە دادەبەزن. ئەگەر هەموو وێنەکانیشت دەوێت، لێرە وانەکە دابەزێنە.</p>'+
    L.map(s=>{const on=OFF.st[s],bz=OFF.busy===s;return '<div class="offr"><img class="sico" src="'+(SUBIC[s]?SUBIC[s][0].match(/src="([^"]+)"/)[1]:'')+'" alt=""><b>'+esc(subName(s))+'</b>'+(bz?'<span class="offp"><i style="width:'+OFF.pct+'%"></i></span>':on?'<span class="offok">ئامادەیە'+(OFF.na&&OFF.na[s]>0?' · <span class="num">'+OFF.na[s]+'</span> وەڵام':OFF.na&&OFF.na[s]===-1?' · بێ وەڵام':'')+'</span><button class="offb alt" data-act="offdl" data-s="'+s+'">نوێکردنەوە</button>':'<button class="offb" data-act="offdl" data-s="'+s+'"'+(OFF.busy?' disabled':'')+'>دابەزاندن</button>')+'</div>'}).join('')+
    (L.some(s=>!OFF.st[s])?'<button class="btn alt" style="margin-top:10px" data-act="offall"'+(OFF.busy?' disabled':'')+'>هەموو وانەکان دابەزێنە</button>':'')+'</div>'}
 function cachedBodies(){SUBS.forEach(s=>{if(!ST.bodyOk[s])IDB.get('b_'+s).then(r=>{if(r&&!ST.bodyOk[s]){applyBodies(r);if(!RUN)render()}})});SUBS.forEach(s=>{const b=load('bio_bodies_'+s,null);if(b)applyBodies(b)})}
@@ -2113,7 +2138,7 @@ async function loadBodies(s){s=s||CUR;const a0=cvAcc(),cv=await cver();
   if(r.error&&s==='bio')r=await allRows(()=>sb.from('questions').select('id,body'));
   if(r.error)throw r.error;
   applyBodies(r.data);ST.bodyOk[s]=1;ACCB[s]=a0||cvAcc();IDB.set('b_'+s,r.data).then(ok=>{const a1=cvAcc();if(ok&&(!a0||a0===a1))cvMark('b_'+s,'q',cv,a1,r.data.length)});
-  try{localStorage.setItem('bio_bodies_'+s,JSON.stringify(r.data))}catch(e){try{SUBS.forEach(x=>{if(x!==s)localStorage.removeItem('bio_bodies_'+x)});localStorage.setItem('bio_bodies_'+s,JSON.stringify(r.data))}catch(e2){}}
+  if(s===CUR)try{localStorage.setItem('bio_bodies_'+s,JSON.stringify(r.data))}catch(e){try{SUBS.forEach(x=>{if(x!==s)localStorage.removeItem('bio_bodies_'+x)});localStorage.setItem('bio_bodies_'+s,JSON.stringify(r.data))}catch(e2){}}
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveMe()});
 // keep pro/trial status fresh: when the student comes back to the app (and every 2 min while open)
@@ -2917,6 +2942,7 @@ function usedBox(R){if(R.used==null||!R.t0)return '';const k=Object.keys(R.ans||
 async function submitExam(){const R=RUN;if(!R||R.submitted||R.sending)return;if(R.nat)return natSubmit(R);if(R.t0&&R.used==null)R.used=Math.max(0,Math.min(Date.now(),R.end)-R.t0);R.sending=1;R.sendErr='';render();
   let r=await (R.wt?sb.rpc('weekly_test_submit',{p_ans:R.ans,p_sub:R.sub}):R.mt?sb.rpc('monthly_test_submit',{p_ans:R.ans,p_sub:R.sub}):R.mix?mixSubmit(R):sb.rpc('submit_exam',{p_ex:R.exId,p_ans:R.ans})).catch(e=>({error:e}));
   if(R.wt&&r.error&&R.sub==='bio'&&/function|schema/i.test(r.error.message||''))r=await sb.rpc('weekly_test_submit',{p_ans:R.ans}).catch(e=>({error:e}));
+  if(r.error&&errKey(r.error)==='net'&&!r.error.code){const g=await offGrade(R).catch(()=>null);if(g)r={data:g}}
   if(R.wt&&!r.error&&R.sub===CUR){ST.wt={wk:wtWeek(),finished:1,score:r.data.score,good:r.data.good};loadWtBoard()}
   if(R.mt&&!r.error&&R.sub===CUR){ST.mt={finished:1,score:r.data.score,good:r.data.good};loadMtBoard()}
   R.sending=0;
@@ -2929,12 +2955,16 @@ async function submitExam(){const R=RUN;if(!R||R.submitted||R.sending)return;if(
   sb.rpc('qstat_get',{p_ids:R.ids}).then(x=>{if(!x.error&&x.data){Object.assign(ST.dist,x.data);if(RUN===R)render()}}).catch(()=>{});
   render();scrollTo(0,0)}
 const ANSLOG='بۆ وەڵامدانەوەی پرسیارەکان و پاشەکەوتکردنی پێشکەوتنت، هەژمارێکی بەخۆڕایی دروست بکە.';
+const OFFMSG='ئینتەرنێت نییە و وەڵامی ئەم پرسیارە هێشتا دانەبەزیوە. جارێک بە ئینتەرنێتەوە ئەپەکە بکەرەوە، خۆکارانە دادەبەزێت.';
 async function answer(q,p,quiet,R0){
   if(!quiet&&needLogin(ANSLOG))return;
   const R=R0||RUN;R.ans[q.id]=p;R.res0=null;(R.bz=R.bz||{})[q.id]=1;if(!quiet){rSave(R,q.id);render()}
-  const r=await sb.rpc('submit_answer',{p_qid:q.id,p_choice:p}).catch(e=>({error:e}));
+  const L=await offAns(q).catch(()=>null),off=navigator.onLine===false,rq=off&&L?Promise.resolve({error:{message:'offline'}}):sb.rpc('submit_answer',{p_qid:q.id,p_choice:p}).catch(e=>({error:e}));
+  // weak signal: after 2.5 s show the saved answer; the request goes on, and if it fails it waits in the queue
+  let r=L?await Promise.race([rq,nap(2500).then(()=>null)]):await rq;
+  if(r===null){rq.then(x=>{if(x.error){if(errKey(x.error)==='net')offPush({q:q.id,p:p})}else if(x.data){if(x.data.dist)ST.dist[q.id]=x.data.dist;if(+x.data.a!==+L.a){ST.ans[q.id]={a:x.data.a,e:x.data.e};if(RUN===R)render()}}});r={data:{a:L.a,e:L.e,correct:+p===+L.a}}}
   delete R.bz[q.id];
-  if(r.error){const k=errKey(r.error);if(k==='net'){const L=await offAns(q);if(L){ST.ans[q.id]={a:L.a,e:L.e};const ok=+p===+L.a;R.done[q.id]=1;recLocal(q.id,ok);const Q=offQ();Q.push({q:q.id,p:p});save('klil_offq',Q);if(RUN===R&&!quiet)render();return}}if(quiet)return k;toast(ERR[k]);if(k==='locked')V.lock=1;render();return}
+  if(r.error){const k=errKey(r.error);if(k==='net'&&L){ST.ans[q.id]={a:L.a,e:L.e};const ok=+p===+L.a;R.done[q.id]=1;recLocal(q.id,ok);offPush({q:q.id,p:p});if(RUN===R&&!quiet)render();return}if(quiet)return k;toast(k==='net'?OFFMSG:ERR[k]);if(k==='locked')V.lock=1;render();return}
   ST.ans[q.id]={a:r.data.a,e:r.data.e};if(r.data.dist)ST.dist[q.id]=r.data.dist;R.done[q.id]=1;recLocal(q.id,r.data.correct);if(RUN===R&&!quiet)render()}
 // answers that were chosen but whose result was not opened yet
 function pendIds(R){return R.ids.filter(id=>R.ans[id]!=null&&!R.done[id]&&!qBusy(R,id))}
@@ -2944,7 +2974,7 @@ async function pendSend(R,ids){let bad=null;ids=ids.slice();
   await Promise.all([one(),one(),one()]);const L=R.ids.filter(id=>R.done[id]);if(L.length)rSave(R,L[L.length-1]);return bad}
 // last question: send what is still waiting, then open the summary
 async function pendEnd(R){if(R.fin)return;R.fin=1;render();const k=await pendSend(R,pendIds(R));R.fin=0;if(RUN!==R)return;
-  if(k){toast(ERR[k]);if(k==='locked')V.lock=1;render();return}R.summary=1;render();scrollTo(0,0)}
+  if(k){toast(k==='net'?OFFMSG:ERR[k]);if(k==='locked')V.lock=1;render();return}R.summary=1;render();scrollTo(0,0)}
 // leaving in the middle: questions the student already moved past still count; the open one does not
 let RUN_L=null;
 function runWatch(){const R=RUN_L;RUN_L=RUN;if(!R||R===RUN||R.mode!=='practice'||R.ob||!ST.user||R.fin)return;const cur=R.ids[R.i],ids=pendIds(R).filter(id=>id!==cur);if(!ids.length)return;
@@ -3883,7 +3913,7 @@ async function fcText(sub){if(FC.loaded[sub]||!sb)return;
   if(S&&cvOk('c_'+sub,'c',cv,a0)){const d=await IDB.get('c_'+sub);if(Array.isArray(d)&&d.length===S.n&&(d.length||cv)){d.forEach(x=>FC.txt[x.id]=x);FC.loaded[sub]=1;ACCC[sub]=a0;return}}
   let c=load('klil_ctxt_'+sub,null);if(!c)c=await IDB.get('c_'+sub);if(c)c.forEach(x=>FC.txt[x.id]=x);
   try{const r=await allRows(()=>sb.from('flashcards').select('id,f,b,img').eq('sub',sub).order('ord',{ascending:true}));
-    if(!r.error){r.data.forEach(x=>FC.txt[x.id]=x);save('klil_ctxt_'+sub,r.data);IDB.set('c_'+sub,r.data).then(ok=>{const a1=cvAcc();if(ok&&(!a0||a0===a1))cvMark('c_'+sub,'c',cv,a1,r.data.length)});FC.loaded[sub]=1;ACCC[sub]=a0||cvAcc()}}catch(e){}}
+    if(!r.error){r.data.forEach(x=>FC.txt[x.id]=x);if(sub===FC.sub)save('klil_ctxt_'+sub,r.data);IDB.set('c_'+sub,r.data).then(ok=>{const a1=cvAcc();if(ok&&(!a0||a0===a1))cvMark('c_'+sub,'c',cv,a1,r.data.length)});FC.loaded[sub]=1;ACCC[sub]=a0||cvAcc()}}catch(e){}}
 function fcBox(id){const p=FC.prog[id];return p?p.box:0}
 function fcDue(id){const p=FC.prog[id];return !!(p&&p.box>0&&p.due&&p.due<=todayStr())}
 function fcNew(id){return !FC.prog[id]}
@@ -5164,7 +5194,7 @@ function p7Click(a,b){
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='chin'&&matchMedia('(pointer:fine)').matches){e.preventDefault();chatSend()}});
 
 // ================= OFFLINE =================
-function offCard(){if(navigator.onLine!==false)return '';return '<div class="card offc" style="margin-top:12px"><b>ئێستا ئینتەرنێتت نییە</b><span>فەرهەنگ، زیکر، کاتژمێری خوێندن، دەفتەر و ئەو شتانەی پێشتر کراونەتەوە کاردەکەن. بۆ وەڵامدانەوەی پرسیار ئینتەرنێت پێویستە.</span></div>'}
+function offCard(){if(navigator.onLine!==false)return '';return '<div class="card offc" style="margin-top:12px"><b>ئێستا ئینتەرنێتت نییە</b><span>'+(offReady()?'هیچ کێشە نییە. ئەسیلەکان، وەڵام و ڕوونکردنەوەکان، فلاشکارد و فەرهەنگ کاردەکەن. کە ئینتەرنێت هاتەوە، پێشکەوتنەکەت خۆکارانە دەنێردرێت.':'فەرهەنگ، زیکر، کاتژمێری خوێندن، دەفتەر و ئەو شتانەی پێشتر کراونەتەوە کاردەکەن. جارێک بە ئینتەرنێتەوە ئەپەکە بکەرەوە تا وەڵامەکانیش دابەزن.')+'</span></div>'}
 addEventListener('online',()=>{if(ST.ready){render();if(ST.user&&NBX.sync===2){NBX.sync=0}}});
 addEventListener('offline',()=>{if(ST.ready)render()});
 
