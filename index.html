@@ -749,6 +749,29 @@ html[data-theme=dark] .mgt.sel,html[data-theme=dark] .mgt.ov{border-color:#7C9BE
 .mgml{display:flex;flex-direction:column}.mgml div{border-top:1px solid var(--line);padding:10px 0;font-size:15px;line-height:1.7}.mgml div:first-child{border-top:0}.mgml b{display:block}.mgml span{color:var(--good);font-weight:700}
 @media (prefers-reduced-motion:reduce){.mgt.er,.mgsv .nw{animation:none}}
 
+/* v236: what is new */
+.sheet.full.nwsheet .box{display:flex;flex-direction:column;gap:12px;min-height:100%;padding:calc(18px + var(--sat)) 18px calc(18px + var(--sab))}
+.nwtop{display:flex;align-items:center;justify-content:space-between;gap:10px}.nwtop img{width:40px;height:40px;border-radius:12px}
+.nwchip{background:var(--goldsoft);color:var(--fg);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px}
+.nwdots{display:flex;gap:6px}.nwdots i{width:22px;height:6px;border-radius:9px;background:var(--line)}.nwdots i.on{background:var(--gold)}
+.nwsheet h2{margin:6px 0 0;font-size:25px;line-height:1.5}.nwsheet p{margin:0;font-size:16px;line-height:1.95;color:var(--muted)}
+.nwdemo{border:1px solid var(--line);background:var(--surface);border-radius:22px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px}
+.nwdemo b.q{font-size:17px;line-height:1.7}
+.nwo{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:13px;padding:9px 12px;font-weight:700;font-size:15.5px}.nwo i{font-style:normal;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);font-size:13px;font-weight:900;flex:none}
+.nwo.no{border-color:var(--bad);background:var(--badsoft)}.nwo.no i{background:var(--bad);color:#fff}.nwo.ok{border-color:var(--good);background:var(--goodsoft)}.nwo.ok i{background:var(--good);color:#fff}
+.nwpl{animation:nwpl 1.3s ease-in-out infinite}@keyframes nwpl{0%,100%{box-shadow:0 0 0 0 rgba(217,164,30,.65)}60%{box-shadow:0 0 0 12px rgba(217,164,30,0)}}
+.nwsheet .nwgo{margin-top:auto;padding-top:8px}.nwsheet .nwgo .btn{width:100%}
+.nwsvg{width:100%;height:auto;display:block}.nwsvg rect{fill:var(--surface);stroke:var(--line);stroke-width:2}.nwsvg text{fill:var(--fg);font-weight:800;font-size:17px;text-anchor:middle;font-family:inherit}
+.nwsvg path{fill:none;stroke-width:4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:nwln 5s infinite}.nwsvg path:nth-of-type(2){animation-name:nwln2}.nwsvg path:nth-of-type(3){animation-name:nwln3}
+@keyframes nwln{0%,6%{stroke-dashoffset:200}18%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}@keyframes nwln2{0%,26%{stroke-dashoffset:200}38%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}@keyframes nwln3{0%,46%{stroke-dashoffset:200}58%,92%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.nwsp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:85;touch-action:none}
+.nwring{position:absolute;border-radius:24px;box-shadow:0 0 0 9999px rgba(8,12,24,.72);border:3px solid var(--gold);transition:top .25s,left .25s,width .25s,height .25s;pointer-events:none}
+.nwbub{position:absolute;right:16px;left:16px;margin:0 auto;max-width:430px;background:var(--surface);color:var(--fg);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.nwbub b{font-size:18px}.nwbub span{font-size:15px;line-height:1.8;color:var(--muted)}.nwbub .btn{margin-top:4px}
+.newb{font-style:normal;background:#D32F4B;color:#fff;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;margin-inline-start:8px;vertical-align:.15em}
+@media (max-height:690px){.sheet.full.nwsheet .box{gap:8px;padding-top:calc(12px + var(--sat));padding-bottom:calc(12px + var(--sab))}.nwsheet h2{font-size:21px;margin:0}.nwsheet p{font-size:15px;line-height:1.75}.nwdemo{padding:12px;gap:7px}.nwo{padding:6px 11px}}
+@media (prefers-reduced-motion:reduce){.nwpl{animation:none}.nwsvg path{animation:none!important;stroke-dashoffset:0}}
+
 /* Phone night mode must not darken the app: only the in-app switch (html[data-theme=dark]) does. Declaring a dark-scheme rule tells browsers with their own forced dark mode (e.g. Samsung Internet) that the page handles dark itself, so they leave it alone; the rule changes nothing. */
 :root{color-scheme:light dark}
 :root:not([data-theme=dark]){color-scheme:light dark}:root:not([data-theme=dark]) :is(input,textarea,select,button){color-scheme:light}:root[data-theme=dark]{color-scheme:dark}@media (prefers-color-scheme:dark){.cm.me{background:#1F2D45;border-color:#2E4266}:root:not([data-theme=dark]){color-scheme:light dark;background:#FFFFFF}}
@@ -2019,6 +2042,7 @@ function errKey(e){const m=String((e&&(e.message||e.error_description||e))||'');
 function goPrevSec(){const p=(V.sh||[]).pop();V.sec=p&&p.s&&p.s!==V.sec?p.s:'main';V.stack=[];render();scrollTo(0,p&&p.s===V.sec?p.y:V.sec==='main'?(V.mainY||0):0)}
 function canBack(){return !!(V.forgot||V.lock||V.acc||V.aiq||V.me||RUN||V.stack.length||V.sec!=='main'||document.querySelector('header .back')||document.querySelector('.sheet'))}
 function backAction(){
+  {const o=document.querySelector('.nwsp');if(o&&o.end){o.end();return true}}if(V.news){V.news=0;save(nwKey(),Object.assign(load(nwKey(),{}),{n:(load(nwKey(),{}).n||0)+1,t:Date.now()}));render();return true}
   {const o=document.querySelector('.mgov');if(o){o.remove();return true}}
   if(typeof vWideOff==='function'&&vWideOff())return true;
   if(typeof vClose==='function'&&vClose())return true;
@@ -2554,7 +2578,7 @@ function homeHeader(){if(!ST.user)return header('Klil','کلیلی سەرکەو�
    '<span class="hlft">'+streakChip()+bellBtn()+'</span></div></header>'}
 function annSheet(){const L=ST.annL;const r=new Set(load('klil_ann_read',[]));
   const h='<div class="sphd"><button class="spback" data-act="annx" aria-label="گەڕانەوە"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button><div class="spt"><b>ئاگادارکردنەوەکان</b><small>هەواڵ و نامەکانی Klil</small></div></div>'+
-   '<div class="spbody">'+(!L?'<div class="muted chempty">دەهێنرێت…</div>':L.length?L.map(a=>'<div class="annc'+(r.has(a.id)?'':' new')+'"><span class="anni2">'+ic('bell')+'</span><div><b>'+esc(a.title||'')+'</b>'+(a.body?'<p dir="auto">'+esc(a.body).replace(/\n/g,'<br>')+'</p>':'')+(a.created_at?'<small class="muted num">'+esc(fmtD(String(a.created_at).slice(0,10)))+'</small>':'')+'</div></div>').join(''):'<div class="supwel"><b>هێشتا هیچ ئاگادارکردنەوەیەک نییە</b></div>')+'</div>';
+   '<div class="spbody"><button class="btn alt" data-act="nwagain" style="margin-bottom:12px">بینینی شتە نوێیەکانی Klil</button>'+(!L?'<div class="muted chempty">دەهێنرێت…</div>':L.length?L.map(a=>'<div class="annc'+(r.has(a.id)?'':' new')+'"><span class="anni2">'+ic('bell')+'</span><div><b>'+esc(a.title||'')+'</b>'+(a.body?'<p dir="auto">'+esc(a.body).replace(/\n/g,'<br>')+'</p>':'')+(a.created_at?'<small class="muted num">'+esc(fmtD(String(a.created_at).slice(0,10)))+'</small>':'')+'</div></div>').join(''):'<div class="supwel"><b>هێشتا هیچ ئاگادارکردنەوەیەک نییە</b></div>')+'</div>';
   return sheet(h,'full supsheet')}
 function tabsOld(){const t=[['home','سەرەکی','home'],['today','ئەمڕۆ','today'],['ch','بەندەکان','ch'],['ex','ئەسیلەکان','ex'],['mist','پێداچوونەوە','mist']],nd=dueIds().length;
   return '<nav class="tabs"><div class="in">'+t.map(x=>'<button data-tab="'+x[0]+'"'+(V.tab===x[0]&&!RUN?' aria-current="page"':'')+'>'+icon(x[2])+x[1]+(x[0]==='mist'&&nd?' <span class="num">('+nd+')</span>':'')+'</button>').join('')+'</div></nav>'}
@@ -2923,7 +2947,7 @@ function render0(){
   const fa=document.activeElement,fid=fa&&fa.id&&fa.tagName!=='BUTTON'?fa.id:null,fpos=fid&&fa.selectionStart!=null?fa.selectionStart:null;
   const HS={};document.querySelectorAll('.fsub,.dtabs,.subsbar,[data-hs]').forEach((el,i)=>{HS[(el.className||'')+'|'+i]=el.scrollLeft});
   const HSQ='.subbar,.seg2,.accrow,.nbch,.chrooms,.subtabs',HS2=[...app.querySelectorAll(HSQ)].map(e=>e.scrollLeft);
-  app.innerHTML=h+((RUN&&RUN.mode==='exam'&&!RUN.submitted)||V.apkup!=null||V.me||V.ob||GATE||(V.lock&&ST.user)||(V.ann&&ST.user)?'':secTabs())+(V.apkup!=null?apkSheet():V.forgot?forgotSheet():V.lock?lockSheet():V.ann&&ST.user?annSheet():V.trial&&ST.user?trialSheet():V.acc?accSheet():V.aiq?aiSheet():V.uc?ucSheet():'');
+  app.innerHTML=h+((RUN&&RUN.mode==='exam'&&!RUN.submitted)||V.apkup!=null||V.me||V.ob||GATE||(V.lock&&ST.user)||(V.news&&ST.user)||(V.ann&&ST.user)?'':secTabs())+(V.apkup!=null?apkSheet():V.forgot?forgotSheet():V.lock?lockSheet():V.news&&ST.user?newsSheet():V.ann&&ST.user?annSheet():V.trial&&ST.user?trialSheet():V.acc?accSheet():V.aiq?aiSheet():V.uc?ucSheet():'');
   document.body.style.overflow=app.querySelector('.sheet')?'hidden':'';placeSub();[...app.querySelectorAll(HSQ)].forEach((e,k)=>{if(HS2[k])e.scrollLeft=HS2[k];const on=e.querySelector('[aria-pressed=true],[aria-selected=true],.on,[aria-current]');if(on&&e.scrollWidth>e.clientWidth){const r=on.getBoundingClientRect(),R=e.getBoundingClientRect();if(r.left<R.left)e.scrollLeft+=r.left-R.left-12;else if(r.right>R.right)e.scrollLeft+=r.right-R.right+12}});
   if(fid){const el=document.getElementById(fid);if(el){el.focus();try{if(fpos!=null)el.setSelectionRange(fpos,fpos)}catch(e){}}}
   document.querySelectorAll('.fsub,.dtabs,.subsbar,[data-hs]').forEach((el,i)=>{const k=(el.className||'')+'|'+i;if(k in HS)el.scrollLeft=HS[k];else{const c=el.querySelector('[aria-pressed="true"],[aria-current]');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}});
@@ -4183,7 +4207,7 @@ function mgRounds(pool){const P=shuffle(pool),O=[];const N=innerHeight<700&&pool
 function mgOn(sub){return !MGNO[sub]&&(sub==='eng'||sub==='arab'?!STORE||paid()||mgCards(sub).length>2:mgCards(sub).length>2)}
 function mgCard(sub){if(!mgOn(sub))return '';const w=sub==='eng'||sub==='arab';
   return '<button class="card mgcard" data-act="mgpick"><svg class="mgi" viewBox="0 0 64 52" aria-hidden="true"><path d="M43 9C32 9 32 26 21 26M43 26C32 26 32 43 21 43M43 43C32 43 32 9 21 9" fill="none" stroke-width="3.4" stroke-linecap="round" stroke="#D97706"/><path d="M43 9C32 9 32 26 21 26" fill="none" stroke-width="3.4" stroke-linecap="round" stroke="#2563EB"/><path d="M43 26C32 26 32 43 21 43" fill="none" stroke-width="3.4" stroke-linecap="round" stroke="#0D9488"/><g fill="var(--surface2)" stroke="var(--line)" stroke-width="1.5"><rect x="43" y="2" width="20" height="14" rx="5"/><rect x="43" y="19" width="20" height="14" rx="5"/><rect x="43" y="36" width="20" height="14" rx="5"/><rect x="1" y="2" width="20" height="14" rx="5"/><rect x="1" y="19" width="20" height="14" rx="5"/><rect x="1" y="36" width="20" height="14" rx="5"/></g></svg>'+
-    '<div class="mgt0"><b>یاری جووتکردن</b><span>'+(w?'هەر وشەیەک بە ماناکەیەوە ببەستەوە':'هەر پرسیارێک بە وەڵامەکەیەوە ببەستەوە')+'</span></div><em aria-hidden="true">‹</em></button>'}
+    '<div class="mgt0"><b>یاری جووتکردن'+(load('klil_mg_seen',0)?'':' <i class="newb">نوێ</i>')+'</b><span>'+(w?'هەر وشەیەک بە ماناکەیەوە ببەستەوە':'هەر پرسیارێک بە وەڵامەکەیەوە ببەستەوە')+'</span></div><em aria-hidden="true">‹</em></button>'}
 async function mgPick(sub){const w=sub==='eng'||sub==='arab';if(w&&(!STORE||paid())){const D=sub==='eng'?DX:AX;if(!D.d){if(D.err)D.err=0;(sub==='eng'?dLoad:aLoad)();for(let i=0;i<60&&!D.d&&!D.err;i++)await nap(100)}}
   if(V.sec!=='cards'||V.fcrun||V.mg||document.querySelector('.mgov'))return;
   const C=mgCards(sub),W=mgWords(sub),CHN=fcMeta(sub).CH||{},G=[],by=(L,u)=>L.filter(x=>x.u===u);
@@ -4218,7 +4242,7 @@ function mgEnd(){const G=V.mg,M=[].concat(...G.R).filter(x=>G.miss[x.id]),ok=G.n
     '<button class="btn" data-act="mgagain">یارییەکی تر</button>'+(M.length>2?'<button class="btn alt" data-act="mgmiss"><span>تەنها ئەوانەی هەڵەم کردن (<span class="num">'+M.length+'</span>)</span></button>':'')+'<button class="btn alt" data-act="back">گەڕانەوە بۆ فلاشکارد</button></div>'+
     (M.length?'<h2>ئەمانە جارێکی تر بخوێنەوە</h2><div class="card mgml">'+M.map(x=>'<div dir="'+(G.sub==='eng'&&!x.w?'ltr':'rtl')+'"><b>'+fx(x.f)+'</b><span>'+fx(x.b)+'</span></div>').join('')+'</div>':'')+'</div>'}finally{MTON=om}}
 function mgClick(a){const G=V.mg;
-  if(a==='mgpick'){mgPick(fcCur());return true}
+  if(a==='mgpick'){save('klil_mg_seen',1);mgPick(fcCur());return true}
   if(a==='mgnext'){if(!G||!mgFull(G))return true;if(G.r<G.R.length-1){G.r++;mgDeal()}else{G.end=1;const k=G.sub+'|'+G.x.k+'|'+G.n,B=load('klil_mg_best',{});G.best=B[k]||0;if(!G.x.m){if(!G.best||G.tm<G.best){G.rec=!!G.best;B[k]=G.tm;save('klil_mg_best',B)}}}render();scrollTo(0,0);return true}
   if(a==='mgagain'){if(G)mgStart(G.sub,G.x.m||G.x);return true}
   if(a==='mgmiss'){if(G){const M=[].concat(...G.R).filter(x=>G.miss[x.id]);mgStart(G.sub,{k:'m',t:G.x.t,p:M,m:G.x.m||G.x})}return true}
@@ -4247,8 +4271,45 @@ document.addEventListener('touchmove',e=>{if(MGD.on&&e.cancelable)e.preventDefau
 document.addEventListener('click',e=>{const G=V.mg;if(e.detail!==0||!G||G.end||G.err)return;const t=e.target.closest&&e.target.closest('.mgt');if(t&&!t.classList.contains('dn')){mgTap(t.dataset.s,+t.dataset.i)}});
 addEventListener('resize',()=>mgPaint());if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>mgPaint());
 
+// ---------- WHAT IS NEW (v236): after an update every student sees one short page per new thing, then the app opens the place itself ----------
+// next update: change NEWS.v and NEWS.d, and write the new pages and places
+const NEWS={v:236,d:'2027-01-01',
+ pages:[
+  {t:'پرسیارێکت هەڵە کرد؟ بیکە بە فلاشکارد',d:'دوای هەر وەڵامێکی هەڵە ئەم دوگمەیە دەبینیت. کرتەی لێ بکە، پرسیارەکە دەچێتە فلاشکاردەکانت و بەیانی خۆی دەگەڕێتەوە بۆت.',try:1,
+   art:ok=>'<div class="nwdemo"><b class="q">کام لەمانە مانگێکی زستانە؟</b><div class="nwo no"><i>A</i>حوزەیران</div><div class="nwo ok"><i>B</i>کانوونی دووەم</div><div class="nwo"><i>C</i>ئاب</div><button class="qcbtn'+(ok?' on':' nwpl')+'" data-act="nwtry">'+icon('cards')+(ok?'لە فلاشکاردەکانتدایە ✓':'ئەم پرسیارە بکە بە فلاشکارد')+'</button></div>'},
+  {t:'یاری جووتکردن',d:'پەنجەت لە پرسیارەکەوە ڕابکێشە بۆ وەڵامەکەی و بە هێڵ پێکیان ببەستەوە. بۆ ئینگلیزی و عەرەبی، وشە و ماناکانیشی تێدایە.',
+   art:()=>'<div class="nwdemo"><svg class="nwsvg" viewBox="0 0 320 196" role="img" aria-label="یاری جووتکردن">'+[['book','ئاو'],['water','قوتابخانە'],['school','کتێب']].map((r,i)=>'<rect x="196" y="'+(4+i*66)+'" width="120" height="54" rx="15"/><text x="256" y="'+(37+i*66)+'">'+r[0]+'</text><rect x="4" y="'+(4+i*66)+'" width="120" height="54" rx="15"/><text x="64" y="'+(37+i*66)+'">'+r[1]+'</text>').join('')+'<path stroke="#2563EB" d="M196 31C160 31 160 163 124 163"/><path stroke="#D97706" d="M196 97C160 97 160 31 124 31"/><path stroke="#0D9488" d="M196 163C160 163 160 97 124 97"/></svg></div>',go:'بمبە بۆ شوێنەکەی'}],
+ // the places, shown one after the other in the flashcards section
+ spots:[{s:'.ucbox',t:'کارتەکانی خۆم',d:'ئەو پرسیارانەی دەیانکەیت بە فلاشکارد، لێرە کۆدەبنەوە.',b:'دواتر'},{s:'.mgcard',t:'یارییەکە لێرەیە',d:'کرتەی لێ بکە و ئێستا یەک جار یاری بکە.',b:'ئێستا نا',tap:1}]};
+function nwKey(){return 'klil_news_'+(ST.user?ST.user.id:'')}
+function nwDone(){save(nwKey(),{v:NEWS.v});V.news=0}
+function newsSheet(){const N=V.news,p=NEWS.pages[N.i],n=NEWS.pages.length,wait=p.try&&!N.ok;
+  return sheet('<div class="nwtop"><img src="'+LOGO+'" alt="Klil"><span class="nwchip">شتی نوێ لە Klil</span><span class="nwdots" aria-label="'+(N.i+1)+' لە '+n+'">'+NEWS.pages.map((_,i)=>'<i'+(i<=N.i?' class="on"':'')+'></i>').join('')+'</span></div><h2>'+p.t+'</h2><p>'+p.d+'</p>'+p.art(N.ok)+
+    '<div class="nwgo"><button class="btn'+(wait?' alt':'')+'" data-act="nwnext"'+(wait?' disabled':'')+'>'+(wait?'سەرەتا دوگمەکەی ناو وێنەکە دابگرە':p.go||'دواتر')+'</button></div>','full nwsheet')}
+function nwClick(a){
+  if(a==='nwtry'){if(V.news&&!V.news.ok){V.news.ok=1;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}render()}return true}
+  if(a==='nwnext'){const N=V.news;if(!N)return true;if(N.i<NEWS.pages.length-1){V.news={i:N.i+1};render();const b=document.querySelector('.nwsheet .box');if(b)b.scrollTop=0}else{nwDone();nwGo()}return true}
+  if(a==='nwagain'){V.ann=0;V.news={i:0};render();return true}
+  return false}
+// may the page be shown now? only on the quiet home page, never in a question, an exam, a video or over another message
+function nwFree(){return ST.ready&&ST.user&&ST.prof&&!tourShould()&&V.sec==='main'&&!RUN&&!V.stack.length&&!V.ob&&!V.trial&&!V.ann&&!V.acc&&!V.lock&&!V.me&&!V.aiq&&!V.uc&&!V.forgot&&V.apkup==null&&!V.news&&document.visibilityState==='visible'&&!document.querySelector('.repov,.sheet,.nwsp')&&!(typeof vEl==='function'&&vEl())&&scrollY<400}
+function nwCheck(){if(!ST.user)return;const S=load(nwKey(),{});if((S.v||0)>=NEWS.v)return;if(S.n>=3){save(nwKey(),{v:NEWS.v});return}if(S.t&&Date.now()-S.t<36e5)return;
+  const c=String(ST.user.created_at||'').slice(0,10);if(c&&c>NEWS.d){save(nwKey(),{v:NEWS.v});return}   // a new student has nothing "new" to learn
+  if(!nwFree())return;V.news={i:0};render()}
+setInterval(()=>{if(!V.news)try{nwCheck()}catch(e){}},3000);
+async function nwGo(){RUN=null;V.stack=[];V.fcrun=null;V.mg=null;V.sec='cards';render();scrollTo(0,0);
+  try{await Promise.race([fcInit(),nap(9000)]);if(V.sec!=='cards')return;let s=fcCur();if(!mgOn(s)){for(const x of ['bio','eng','kurd','chem','phys'])if(fcSubs().includes(x)){await Promise.race([fcText(x),nap(5000)]);if(mgOn(x)){s=x;break}}}if(V.sec!=='cards'||V.fcrun||V.mg)return;FC.sub=s;render()}catch(e){}
+  nwSpot(NEWS.spots.filter(x=>document.querySelector(x.s)))}
+function nwSpot(L){if(!L.length||V.sec!=='cards')return;let i=0,T=null;const o=document.createElement('div');o.className='nwsp';o.innerHTML='<div class="nwring"></div><div class="nwbub"></div>';const ring=o.firstChild,bub=o.lastChild;
+  const end=()=>{clearInterval(T);o.remove();document.documentElement.style.overflow=''},el=()=>document.querySelector(L[i].s);
+  const put=()=>{const e=el();if(!e||V.sec!=='cards'||V.fcrun||V.mg||V.lock||V.uc){end();return}const r=e.getBoundingClientRect(),m=6,H=innerHeight,bh=bub.offsetHeight,top=Math.max(8,r.top-m),bot=Math.min(H-8,r.bottom+m);
+    ring.style.cssText='top:'+top+'px;left:'+(r.left-m)+'px;width:'+(r.width+2*m)+'px;height:'+(bot-top)+'px';bub.style.top=(bot+14+bh<H-10?bot+14:Math.max(10,top-14-bh))+'px'};
+  const show=()=>{const x=L[i],e=el();if(!e){end();return}bub.innerHTML='<b>'+x.t+'</b><span>'+x.d+'</span><button class="btn'+(x.tap?' alt':'')+'" data-n="1">'+x.b+'</button>';ring.classList.toggle('nwpl',false);const r=e.getBoundingClientRect(),h=Math.min(r.height,innerHeight*.45);scrollTo(0,Math.max(0,scrollY+r.top-(innerHeight-h)/2+60));put()};
+  o.end=end;o.addEventListener('click',e=>{if(e.target.closest('[data-n]')){if(++i<L.length)show();else end();return}if(!L[i].tap)return;const r=el()&&el().getBoundingClientRect();if(r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){const x=el();end();x.click()}});
+  document.querySelectorAll('.nwsp').forEach(x=>x.remove());document.body.appendChild(o);document.documentElement.style.overflow='hidden';show();T=setInterval(put,200)}
+
 function cardsClick(a,b){
-  if(qcClick(a,b)||mgClick(a))return true;
+  if(nwClick(a)||qcClick(a,b)||mgClick(a))return true;
   if(ucClick(a,b))return true;
   if(a==='fcsub'){FC.sub=b.dataset.s;fcText(FC.sub).then(render);render();return true}
   if(a==='fcnew'){save('klil_fc_new',+b.dataset.n);render();return true}
